@@ -1,3 +1,5 @@
+<link rel="stylesheet" href="{{ asset('css/footer.css') }}" />
+
 <footer class="site-footer">
     <div class="site-footer__container">
         <div class="site-footer__grid">
@@ -15,7 +17,7 @@
                 <ul class="site-footer__list">
                     <li><a href="{{ url('/') }}" class="site-footer__link">Beranda</a></li>
                     <li><a href="{{ url('/#wahana') }}" class="site-footer__link">Wahana</a></li>
-                    <li><a href="{{ route('tickets.create') }}" class="site-footer__link">Tiket</a></li>
+                    <li><a href="{{ url('/#tiket') }}" class="site-footer__link">Tiket</a></li>
                     <li><a href="{{ url('/#reservasi') }}" class="site-footer__link">Reservasi</a></li>
                     <li><a href="{{ url('/#souvenir') }}" class="site-footer__link">Souvenir</a></li>
                     <li><a href="{{ url('/#kritik-saran') }}" class="site-footer__link">Kritik &amp; Saran</a></li>
