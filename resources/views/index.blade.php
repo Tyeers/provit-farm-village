@@ -8,5 +8,7 @@
 </head>
 <body>
     @include('layouts.navbar')
+    {{-- Isi body lainnya --}}
+    @include('layouts.footer')
 </body>
 </html>
