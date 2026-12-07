@@ -34,6 +34,9 @@
 
                 <div class="admin-topbar__actions">
                     <form method="GET" action="{{ route('admin.promotions.index') }}" class="admin-search">
+                        @if ($activeType !== 'Semua')
+                            <input type="hidden" name="type" value="{{ $activeType }}">
+                        @endif
                         <svg width="15" height="15" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                             <circle cx="11" cy="11" r="7" />
                             <path stroke-linecap="round" d="M21 21l-4.35-4.35" />
@@ -60,177 +63,149 @@
             @endif
 
             @if ($errors->any())
-                <div class="admin-alert admin-alert--error">{{ $errors->first() }}</div>
+                <div class="admin-alert admin-alert--error">
+                    {{ $errors->first() }}
+                </div>
             @endif
 
             <!-- 3 KPI Cards -->
             <section class="kpi-grid kpi-grid--3" aria-label="Ringkasan Informasi dan Promosi">
                 <article class="kpi-card">
                     <p class="kpi-card__label">Promo &amp; info aktif</p>
-                    <p class="kpi-card__value">{{ $activeCount ?? 4 }}</p>
+                    <p class="kpi-card__value">{{ $activeCount }}</p>
                 </article>
 
                 <article class="kpi-card">
                     <p class="kpi-card__label">Draft</p>
-                    <p class="kpi-card__value">{{ $draftCount ?? 1 }}</p>
+                    <p class="kpi-card__value">{{ $draftCount }}</p>
                 </article>
 
                 <article class="kpi-card">
                     <p class="kpi-card__label">Terjadwal</p>
-                    <p class="kpi-card__value">{{ $scheduledCount ?? 1 }}</p>
-                    <p class="kpi-card__meta">Contoh data</p>
+                    <p class="kpi-card__value">{{ $scheduledCount }}</p>
+                    <p class="kpi-card__meta">Data dari database</p>
                 </article>
             </section>
 
-            <!-- Filter Tabs -->
-            <div class="page-toolbar">
-                <div class="filter-tabs" role="tablist" aria-label="Filter jenis konten">
-                    <button type="button" class="filter-tab filter-tab--active" data-filter="all">Semua</button>
-                    <button type="button" class="filter-tab" data-filter="Promo">Promo</button>
-                    <button type="button" class="filter-tab" data-filter="Informasi">Informasi</button>
-                </div>
+            <!-- Filter Tab -->
+            <div class="filter-pills" role="tablist" aria-label="Filter jenis konten">
+                <a
+                    href="{{ route('admin.promotions.index', request()->only('search')) }}"
+                    class="filter-pill {{ $activeType === 'Semua' ? 'is-active' : '' }}"
+                >
+                    Semua
+                </a>
+                <a
+                    href="{{ route('admin.promotions.index', array_merge(request()->only('search'), ['type' => 'Promo'])) }}"
+                    class="filter-pill {{ $activeType === 'Promo' ? 'is-active' : '' }}"
+                >
+                    Promo
+                </a>
+                <a
+                    href="{{ route('admin.promotions.index', array_merge(request()->only('search'), ['type' => 'Informasi'])) }}"
+                    class="filter-pill {{ $activeType === 'Informasi' ? 'is-active' : '' }}"
+                >
+                    Informasi
+                </a>
             </div>
 
-            <!-- Workspace: Daftar Informasi & Promosi + Form Tambah / Edit -->
-            <section class="ticket-workspace">
-                <article class="panel-card">
+            <!-- Workspace: Tabel Daftar & Form Tambah/Edit -->
+            <section class="souvenir-workspace">
+                <div class="panel-card">
                     <div class="panel-card__header">
                         <h2 class="panel-card__title">Daftar Informasi &amp; Promosi</h2>
-                        <button type="button" id="btn-focus-promo" class="btn-terracotta btn-terracotta--sm">+ Tambah</button>
+                        <button type="button" id="btn-add-promotion" class="btn-terracotta">+ Tambah</button>
                     </div>
 
-                    <div class="table-wrap">
-                        <table class="orders-table" id="promotions-table">
+                    <div class="table-responsive">
+                        <table class="admin-table">
                             <thead>
                                 <tr>
-                                    <th>Judul</th>
-                                    <th>Jenis</th>
-                                    <th>Periode</th>
-                                    <th>Status</th>
-                                    <th>Aksi</th>
+                                    <th>JUDUL</th>
+                                    <th>JENIS</th>
+                                    <th>PERIODE</th>
+                                    <th>STATUS</th>
+                                    <th>AKSI</th>
                                 </tr>
                             </thead>
                             <tbody>
-                                @forelse ($promotions as $promo)
-                                    <tr data-type="{{ $promo->type }}">
-                                        <td>{{ $promo->title }}</td>
+                                @forelse ($promotions as $item)
+                                    <tr>
+                                        <td><strong>{{ $item->title }}</strong></td>
                                         <td>
-                                            @if ($promo->type === 'Promo')
+                                            @if ($item->type === 'Promo')
                                                 <span class="badge-type-promo">Promo</span>
                                             @else
                                                 <span class="badge-type-info">Info</span>
                                             @endif
                                         </td>
-                                        <td>{{ $promo->period ?: ($promo->status === 'Draft' ? 'Belum dijadwalkan' : '—') }}</td>
+                                        <td>{{ $item->period ?: '—' }}</td>
                                         <td>
-                                            @if ($promo->status === 'Aktif')
+                                            @if ($item->status === 'Aktif')
                                                 <span class="status-badge status-badge--verified">Aktif</span>
-                                            @elseif ($promo->status === 'Draft')
-                                                <span class="status-badge status-badge--rejected">Draft</span>
+                                            @elseif ($item->status === 'Terjadwal')
+                                                <span class="status-badge status-badge--pending">Terjadwal</span>
                                             @else
-                                                <span class="status-badge status-badge--pending">{{ $promo->status }}</span>
+                                                <span class="status-badge">Draft</span>
                                             @endif
                                         </td>
                                         <td>
-                                            <div class="table-inline-actions">
+                                            <div class="table-actions">
                                                 <button
                                                     type="button"
-                                                    class="table-action-link btn-edit-promo"
-                                                    data-id="{{ $promo->id }}"
-                                                    data-title="{{ $promo->title }}"
-                                                    data-type="{{ $promo->type }}"
-                                                    data-period="{{ $promo->period }}"
-                                                    data-description="{{ $promo->description }}"
-                                                    data-banner="{{ $promo->banner_path ? asset('storage/' . $promo->banner_path) : '' }}"
+                                                    class="table-link-btn btn-edit-promotion"
+                                                    data-id="{{ $item->id }}"
+                                                    data-title="{{ $item->title }}"
+                                                    data-type="{{ $item->type }}"
+                                                    data-period="{{ $item->period }}"
+                                                    data-status="{{ $item->status }}"
+                                                    data-description="{{ $item->description }}"
+                                                    data-banner="{{ $item->banner_path ? asset('storage/' . $item->banner_path) : '' }}"
                                                 >
                                                     Edit
                                                 </button>
                                                 <span>&middot;</span>
-                                                <form method="POST" action="{{ route('admin.promotions.destroy', $promo) }}" onsubmit="return confirm('Hapus item ini?')">
+                                                <form
+                                                    method="POST"
+                                                    action="{{ route('admin.promotions.destroy', $item) }}"
+                                                    class="inline-form"
+                                                    onsubmit="return confirm('Hapus item ini?')"
+                                                >
                                                     @csrf
                                                     @method('DELETE')
-                                                    <button type="submit" class="table-action-link table-action-link--danger">Hapus</button>
+                                                    <button type="submit" class="table-link-btn table-action-link--danger">Hapus</button>
                                                 </form>
                                             </div>
                                         </td>
                                     </tr>
                                 @empty
-                                    <tr data-type="Promo">
-                                        <td>Promo Liburan Akhir Tahun</td>
-                                        <td><span class="badge-type-promo">Promo</span></td>
-                                        <td>1&ndash;31 Des 2026</td>
-                                        <td><span class="status-badge status-badge--verified">Aktif</span></td>
-                                        <td>
-                                            <div class="table-inline-actions">
-                                                <button type="button" class="table-action-link">Edit</button>
-                                                <span>&middot;</span>
-                                                <button type="button" class="table-action-link table-action-link--danger">Hapus</button>
-                                            </div>
-                                        </td>
-                                    </tr>
-                                    <tr data-type="Promo">
-                                        <td>Paket Edukasi Sekolah</td>
-                                        <td><span class="badge-type-promo">Promo</span></td>
-                                        <td>Sepanjang tahun</td>
-                                        <td><span class="status-badge status-badge--verified">Aktif</span></td>
-                                        <td>
-                                            <div class="table-inline-actions">
-                                                <button type="button" class="table-action-link">Edit</button>
-                                                <span>&middot;</span>
-                                                <button type="button" class="table-action-link table-action-link--danger">Hapus</button>
-                                            </div>
-                                        </td>
-                                    </tr>
-                                    <tr data-type="Informasi">
-                                        <td>Info Jam Operasional</td>
-                                        <td><span class="badge-type-info">Info</span></td>
-                                        <td>&mdash;</td>
-                                        <td><span class="status-badge status-badge--verified">Aktif</span></td>
-                                        <td>
-                                            <div class="table-inline-actions">
-                                                <button type="button" class="table-action-link">Edit</button>
-                                                <span>&middot;</span>
-                                                <button type="button" class="table-action-link table-action-link--danger">Hapus</button>
-                                            </div>
-                                        </td>
-                                    </tr>
-                                    <tr data-type="Promo">
-                                        <td>Promo Akhir Pekan Keluarga</td>
-                                        <td><span class="badge-type-promo">Promo</span></td>
-                                        <td>Belum dijadwalkan</td>
-                                        <td><span class="status-badge status-badge--rejected">Draft</span></td>
-                                        <td>
-                                            <div class="table-inline-actions">
-                                                <button type="button" class="table-action-link">Edit</button>
-                                                <span>&middot;</span>
-                                                <button type="button" class="table-action-link table-action-link--danger">Hapus</button>
-                                            </div>
-                                        </td>
+                                    <tr>
+                                        <td colspan="5" class="kpi-card__meta">Belum ada data informasi atau promosi.</td>
                                     </tr>
                                 @endforelse
                             </tbody>
                         </table>
                     </div>
-                </article>
+                </div>
 
                 <!-- Panel Form Tambah / Edit Promo -->
                 <aside class="panel-card" aria-label="Tambah atau Edit Promo">
-                    <h2 id="form-promo-title" class="souvenir-form__title">Tambah / Edit Promo</h2>
+                    <h2 id="form-promotion-title" class="souvenir-form__title">Tambah / Edit Promo</h2>
 
                     <form
-                        id="promo-form"
+                        id="promotion-form"
                         method="POST"
                         action="{{ route('admin.promotions.store') }}"
                         enctype="multipart/form-data"
                     >
                         @csrf
-                        <input type="hidden" name="_method" id="promo-form-method" value="POST">
+                        <input type="hidden" name="_method" id="promotion-form-method" value="POST">
 
                         <div class="form-group">
-                            <label for="promo-title" class="form-group__label">Judul</label>
+                            <label for="promotion-title" class="form-group__label">Judul</label>
                             <input
                                 type="text"
-                                id="promo-title"
+                                id="promotion-title"
                                 name="title"
                                 value="{{ old('title') }}"
                                 class="form-input"
@@ -241,25 +216,25 @@
 
                         <div class="form-group">
                             <span class="form-group__label">Jenis</span>
-                            <input type="hidden" name="type" id="promo-type" value="{{ old('type', 'Promo') }}">
+                            <input type="hidden" name="type" id="promotion-type" value="{{ old('type', 'Promo') }}">
                             <div class="category-pills" role="group" aria-label="Pilih jenis">
-                                @foreach (['Promo', 'Informasi'] as $typeOption)
+                                @foreach (['Promo', 'Informasi'] as $kind)
                                     <button
                                         type="button"
-                                        class="category-pill-btn {{ old('type', 'Promo') === $typeOption ? 'is-active' : '' }}"
-                                        data-type="{{ $typeOption }}"
+                                        class="category-pill-btn {{ old('type', 'Promo') === $kind ? 'is-active' : '' }}"
+                                        data-type="{{ $kind }}"
                                     >
-                                        {{ $typeOption }}
+                                        {{ $kind }}
                                     </button>
                                 @endforeach
                             </div>
                         </div>
 
                         <div class="form-group">
-                            <label for="promo-period" class="form-group__label">Periode</label>
+                            <label for="promotion-period" class="form-group__label">Periode</label>
                             <input
                                 type="text"
-                                id="promo-period"
+                                id="promotion-period"
                                 name="period"
                                 value="{{ old('period') }}"
                                 class="form-input"
@@ -268,25 +243,37 @@
                         </div>
 
                         <div class="form-group">
-                            <label for="promo-description" class="form-group__label">Deskripsi</label>
+                            <label for="promotion-status" class="form-group__label">Status</label>
+                            <select id="promotion-status" name="status" class="form-input">
+                                @foreach (['Aktif', 'Draft', 'Terjadwal'] as $st)
+                                    <option value="{{ $st }}" {{ old('status', 'Aktif') === $st ? 'selected' : '' }}>
+                                        {{ $st }}
+                                    </option>
+                                @endforeach
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="promotion-description" class="form-group__label">Deskripsi</label>
                             <textarea
-                                id="promo-description"
+                                id="promotion-description"
                                 name="description"
-                                class="form-textarea"
+                                rows="3"
+                                class="form-input"
                                 placeholder="Tulis deskripsi singkat..."
                             >{{ old('description') }}</textarea>
                         </div>
 
                         <div class="form-group">
                             <span class="form-group__label">Banner promo</span>
-                            <label for="promo-banner" class="upload-dropzone">
+                            <label for="promotion-banner" class="upload-dropzone">
                                 <span>&#8679; Unggah gambar</span>
                                 <span class="upload-dropzone__hint">JPG / PNG &middot; maks. 5 MB</span>
-                                <img id="banner-preview" class="upload-dropzone__preview" alt="Pratinjau banner">
+                                <img id="banner-preview" class="upload-dropzone__preview" alt="Pratinjau banner promo">
                             </label>
                             <input
                                 type="file"
-                                id="promo-banner"
+                                id="promotion-banner"
                                 name="banner"
                                 accept="image/jpeg,image/png"
                                 class="is-hidden"
@@ -295,7 +282,7 @@
 
                         <div class="form-actions">
                             <button type="submit" class="btn-save-dark">Simpan</button>
-                            <button type="button" id="btn-reset-promo" class="btn-cancel-outline">Batal</button>
+                            <button type="button" id="btn-reset-promotion" class="btn-cancel-outline">Batal</button>
                         </div>
                     </form>
                 </aside>
@@ -304,125 +291,112 @@
     </div>
 
     <script>
-        const sidebarBtn = document.getElementById('admin-menu-btn');
-        const sidebar = document.getElementById('admin-sidebar');
-        const backdrop = document.getElementById('sidebar-backdrop');
+        (function () {
+            const sidebarBtn = document.getElementById('admin-menu-btn');
+            const sidebar = document.getElementById('admin-sidebar');
+            const backdrop = document.getElementById('sidebar-backdrop');
 
-        function toggleSidebar(forceState) {
-            const shouldOpen = typeof forceState === 'boolean'
-                ? forceState
-                : !sidebar.classList.contains('is-open');
+            function toggleSidebar(forceState) {
+                const shouldOpen = typeof forceState === 'boolean'
+                    ? forceState
+                    : !sidebar.classList.contains('is-open');
 
-            sidebar.classList.toggle('is-open', shouldOpen);
-            backdrop.classList.toggle('is-open', shouldOpen);
-            sidebarBtn.setAttribute('aria-expanded', String(shouldOpen));
-        }
+                sidebar.classList.toggle('is-open', shouldOpen);
+                backdrop.classList.toggle('is-open', shouldOpen);
+                sidebarBtn.setAttribute('aria-expanded', String(shouldOpen));
+            }
 
-        if (sidebarBtn && sidebar && backdrop) {
-            sidebarBtn.addEventListener('click', () => toggleSidebar());
-            backdrop.addEventListener('click', () => toggleSidebar(false));
-        }
+            if (sidebarBtn && sidebar && backdrop) {
+                sidebarBtn.addEventListener('click', () => toggleSidebar());
+                backdrop.addEventListener('click', () => toggleSidebar(false));
+            }
 
-        // Filter tab tabel (Semua / Promo / Informasi)
-        const filterTabs = document.querySelectorAll('.filter-tab');
-        const promoRows = document.querySelectorAll('#promotions-table tbody tr');
+            const typeInput = document.getElementById('promotion-type');
+            const typeBtns = document.querySelectorAll('.category-pill-btn[data-type]');
 
-        filterTabs.forEach((tab) => {
-            tab.addEventListener('click', () => {
-                filterTabs.forEach((t) => t.classList.remove('filter-tab--active'));
-                tab.classList.add('filter-tab--active');
+            function setActiveType(kind) {
+                typeInput.value = kind;
+                typeBtns.forEach((btn) => {
+                    btn.classList.toggle('is-active', btn.dataset.type === kind);
+                });
+            }
 
-                const selected = tab.dataset.filter;
-                promoRows.forEach((row) => {
-                    row.style.display = selected === 'all' || row.dataset.type === selected ? '' : 'none';
+            typeBtns.forEach((btn) => {
+                btn.addEventListener('click', () => setActiveType(btn.dataset.type));
+            });
+
+            const bannerInput = document.getElementById('promotion-banner');
+            const bannerPreview = document.getElementById('banner-preview');
+
+            bannerInput.addEventListener('change', () => {
+                const file = bannerInput.files?.[0];
+                if (!file) {
+                    bannerPreview.classList.remove('is-visible');
+                    return;
+                }
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    bannerPreview.src = e.target.result;
+                    bannerPreview.classList.add('is-visible');
+                };
+                reader.readAsDataURL(file);
+            });
+
+            const form = document.getElementById('promotion-form');
+            const methodInput = document.getElementById('promotion-form-method');
+            const formTitle = document.getElementById('form-promotion-title');
+            const titleInput = document.getElementById('promotion-title');
+            const periodInput = document.getElementById('promotion-period');
+            const statusInput = document.getElementById('promotion-status');
+            const descInput = document.getElementById('promotion-description');
+            const btnReset = document.getElementById('btn-reset-promotion');
+            const btnAdd = document.getElementById('btn-add-promotion');
+            const storeUrl = "{{ route('admin.promotions.store') }}";
+
+            function resetForm() {
+                form.action = storeUrl;
+                methodInput.value = 'POST';
+                formTitle.textContent = 'Tambah / Edit Promo';
+                titleInput.value = '';
+                periodInput.value = '';
+                statusInput.value = 'Aktif';
+                descInput.value = '';
+                bannerInput.value = '';
+                bannerPreview.src = '';
+                bannerPreview.classList.remove('is-visible');
+                setActiveType('Promo');
+            }
+
+            document.querySelectorAll('.btn-edit-promotion').forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    const { id, title, type, period, status, description, banner } = btn.dataset;
+                    form.action = `{{ url('/admin/informasi-promosi') }}/${id}`;
+                    methodInput.value = 'PUT';
+                    formTitle.textContent = `Edit: ${title}`;
+                    titleInput.value = title;
+                    periodInput.value = period === '—' ? '' : period;
+                    statusInput.value = status || 'Aktif';
+                    descInput.value = description || '';
+                    bannerInput.value = '';
+                    setActiveType(type || 'Promo');
+
+                    if (banner) {
+                        bannerPreview.src = banner;
+                        bannerPreview.classList.add('is-visible');
+                    } else {
+                        bannerPreview.classList.remove('is-visible');
+                    }
+
+                    titleInput.focus();
                 });
             });
-        });
 
-        // Toggle jenis (Promo / Informasi) di form
-        const typeInput = document.getElementById('promo-type');
-        const typeBtns = document.querySelectorAll('.category-pill-btn');
-
-        function setPromoType(type) {
-            typeInput.value = type;
-            typeBtns.forEach((btn) => {
-                btn.classList.toggle('is-active', btn.dataset.type === type);
-            });
-        }
-
-        typeBtns.forEach((btn) => {
-            btn.addEventListener('click', () => setPromoType(btn.dataset.type));
-        });
-
-        // Pratinjau gambar banner
-        const bannerInput = document.getElementById('promo-banner');
-        const bannerPreview = document.getElementById('banner-preview');
-
-        bannerInput.addEventListener('change', () => {
-            const file = bannerInput.files?.[0];
-            if (!file) {
-                bannerPreview.classList.remove('is-visible');
-                return;
-            }
-            const reader = new FileReader();
-            reader.onload = (e) => {
-                bannerPreview.src = e.target.result;
-                bannerPreview.classList.add('is-visible');
-            };
-            reader.readAsDataURL(file);
-        });
-
-        // Mode Edit & Reset Form
-        const promoForm = document.getElementById('promo-form');
-        const formMethod = document.getElementById('promo-form-method');
-        const formTitle = document.getElementById('form-promo-title');
-        const titleInput = document.getElementById('promo-title');
-        const periodInput = document.getElementById('promo-period');
-        const descInput = document.getElementById('promo-description');
-        const btnReset = document.getElementById('btn-reset-promo');
-        const btnFocusAdd = document.getElementById('btn-focus-promo');
-        const storeUrl = "{{ route('admin.promotions.store') }}";
-
-        function resetPromoForm() {
-            promoForm.action = storeUrl;
-            formMethod.value = 'POST';
-            formTitle.textContent = 'Tambah / Edit Promo';
-            titleInput.value = '';
-            periodInput.value = '';
-            descInput.value = '';
-            bannerInput.value = '';
-            bannerPreview.src = '';
-            bannerPreview.classList.remove('is-visible');
-            setPromoType('Promo');
-        }
-
-        document.querySelectorAll('.btn-edit-promo').forEach((btn) => {
-            btn.addEventListener('click', () => {
-                const { id, title, type, period, description, banner } = btn.dataset;
-                promoForm.action = `{{ url('/admin/informasi-promosi') }}/${id}`;
-                formMethod.value = 'PUT';
-                formTitle.textContent = `Edit: ${title}`;
-                titleInput.value = title;
-                periodInput.value = period || '';
-                descInput.value = description || '';
-                setPromoType(type);
-
-                if (banner) {
-                    bannerPreview.src = banner;
-                    bannerPreview.classList.add('is-visible');
-                } else {
-                    bannerPreview.classList.remove('is-visible');
-                }
-
+            btnReset.addEventListener('click', resetForm);
+            btnAdd.addEventListener('click', () => {
+                resetForm();
                 titleInput.focus();
             });
-        });
-
-        btnReset.addEventListener('click', resetPromoForm);
-        btnFocusAdd.addEventListener('click', () => {
-            resetPromoForm();
-            titleInput.focus();
-        });
+        })();
     </script>
 </body>
 </html>

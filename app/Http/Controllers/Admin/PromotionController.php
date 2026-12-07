@@ -13,18 +13,27 @@ class PromotionController extends Controller
 {
     public function index(Request $request): View
     {
-        $query = Promotion::query()->latest();
+        $query = Promotion::query()->orderBy('id');
+
+        $type = $request->string('type')->toString();
+        if (in_array($type, ['Promo', 'Informasi'], true)) {
+            $query->where('type', $type);
+        }
 
         if ($request->filled('search')) {
             $search = $request->string('search')->toString();
             $query->where(function ($q) use ($search) {
                 $q->where('title', 'like', "%{$search}%")
-                  ->orWhere('period', 'like', "%{$search}%");
+                  ->orWhere('period', 'like', "%{$search}%")
+                  ->orWhere('description', 'like', "%{$search}%");
             });
         }
 
+        $promotions = $query->get();
+
         return view('admin.informasi-promosi', [
-            'promotions' => $query->get(),
+            'promotions' => $promotions,
+            'activeType' => in_array($type, ['Promo', 'Informasi'], true) ? $type : 'Semua',
             'activeCount' => Promotion::where('status', 'Aktif')->count(),
             'draftCount' => Promotion::where('status', 'Draft')->count(),
             'scheduledCount' => Promotion::where('status', 'Terjadwal')->count(),
@@ -34,61 +43,56 @@ class PromotionController extends Controller
     public function store(Request $request): RedirectResponse
     {
         $validated = $request->validate([
-            'title' => ['required', 'string', 'max:160'],
-            'type' => ['required', 'string', 'in:Promo,Informasi'],
-            'period' => ['nullable', 'string', 'max:100'],
+            'title' => ['required', 'string', 'max:255'],
+            'type' => ['required', 'in:Promo,Informasi'],
+            'period' => ['nullable', 'string', 'max:120'],
+            'status' => ['required', 'in:Aktif,Draft,Terjadwal'],
             'description' => ['nullable', 'string', 'max:1000'],
-            'status' => ['nullable', 'string', 'in:Aktif,Draft,Terjadwal'],
             'banner' => ['nullable', 'image', 'mimes:jpg,jpeg,png', 'max:5120'],
         ]);
 
-        $bannerPath = $request->hasFile('banner')
-            ? Storage::disk('public')->putFile('promotions', $request->file('banner'))
-            : null;
-
-        $period = trim((string) ($validated['period'] ?? ''));
-        $status = $validated['status'] ?? ($period === '' ? 'Draft' : 'Aktif');
+        $bannerPath = null;
+        if ($request->hasFile('banner')) {
+            $bannerPath = Storage::disk('public')->putFile('promotions', $request->file('banner'));
+        }
 
         Promotion::create([
             'title' => $validated['title'],
             'type' => $validated['type'],
-            'period' => $period !== '' ? $period : null,
-            'description' => $validated['description'] ?? null,
-            'status' => $status,
+            'period' => $validated['period'] ?: '—',
+            'status' => $validated['status'],
+            'description' => $validated['description'] ?? '',
             'banner_path' => $bannerPath,
         ]);
 
         return redirect()
-            ->route('admin.promotions.index')
-            ->with('success', 'Informasi & promosi berhasil disimpan.');
+            ->route('admin.informasi-promosi')
+            ->with('success', 'Informasi / promosi berhasil ditambahkan.');
     }
 
     public function update(Request $request, Promotion $promotion): RedirectResponse
     {
         $validated = $request->validate([
-            'title' => ['required', 'string', 'max:160'],
-            'type' => ['required', 'string', 'in:Promo,Informasi'],
-            'period' => ['nullable', 'string', 'max:100'],
+            'title' => ['required', 'string', 'max:255'],
+            'type' => ['required', 'in:Promo,Informasi'],
+            'period' => ['nullable', 'string', 'max:120'],
+            'status' => ['required', 'in:Aktif,Draft,Terjadwal'],
             'description' => ['nullable', 'string', 'max:1000'],
-            'status' => ['nullable', 'string', 'in:Aktif,Draft,Terjadwal'],
             'banner' => ['nullable', 'image', 'mimes:jpg,jpeg,png', 'max:5120'],
         ]);
-
-        $period = trim((string) ($validated['period'] ?? ''));
 
         $data = [
             'title' => $validated['title'],
             'type' => $validated['type'],
-            'period' => $period !== '' ? $period : null,
-            'description' => $validated['description'] ?? null,
-            'status' => $validated['status'] ?? ($period === '' ? 'Draft' : 'Aktif'),
+            'period' => $validated['period'] ?: '—',
+            'status' => $validated['status'],
+            'description' => $validated['description'] ?? '',
         ];
 
         if ($request->hasFile('banner')) {
             if ($promotion->banner_path && Storage::disk('public')->exists($promotion->banner_path)) {
                 Storage::disk('public')->delete($promotion->banner_path);
             }
-
             $data['banner_path'] = Storage::disk('public')->putFile('promotions', $request->file('banner'));
         }
 
@@ -96,7 +100,7 @@ class PromotionController extends Controller
 
         return redirect()
             ->route('admin.promotions.index')
-            ->with('success', 'Informasi & promosi berhasil diperbarui.');
+            ->with('success', 'Informasi / promosi berhasil diperbarui.');
     }
 
     public function destroy(Promotion $promotion): RedirectResponse
@@ -109,6 +113,6 @@ class PromotionController extends Controller
 
         return redirect()
             ->route('admin.promotions.index')
-            ->with('success', 'Informasi & promosi berhasil dihapus.');
+            ->with('success', 'Informasi / promosi berhasil dihapus.');
     }
 }
