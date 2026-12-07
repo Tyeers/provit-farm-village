@@ -96,8 +96,8 @@
         <div class="admin-sidebar__profile">
             <span class="admin-sidebar__avatar">A</span>
             <div class="admin-sidebar__user-info">
-                <span class="admin-sidebar__user-name">Admin</span>
-                <form method="POST" action="{{ url('/logout') }}">
+                <span class="admin-sidebar__user-name">{{ Auth::user()->name ?? 'Admin' }}</span>
+                <form method="POST" action="{{ route('admin.logout') }}">
                     @csrf
                     <button type="submit" class="admin-sidebar__logout">Keluar</button>
                 </form>

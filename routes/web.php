@@ -11,9 +11,10 @@ Route::get('/', function () {
 });
 
 Route::prefix('admin')->name('admin.')->group(function () {
-    // Route autentikasi admin (dapat diakses sebelum login)
+    // Route autentikasi admin
     Route::get('/login', [AuthController::class, 'showLoginForm'])->name('login');
     Route::post('/login', [AuthController::class, 'login'])->name('login.attempt');
+    Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
     // Seluruh route admin wajib login & terdaftar sebagai admin
     Route::middleware('admin')->group(function () {
@@ -41,7 +42,5 @@ Route::prefix('admin')->name('admin.')->group(function () {
 
         Route::get('/rekap-pemesanan', [RekapPemesananController::class, 'index'])->name('rekap.index');
         Route::get('/rekap-pemesanan/export-excel', [RekapPemesananController::class, 'exportExcel'])->name('rekap.export-excel');
-
-        Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
     });
 });

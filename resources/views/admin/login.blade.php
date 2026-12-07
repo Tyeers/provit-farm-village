@@ -50,7 +50,7 @@
                             name="login"
                             value="{{ old('login') }}"
                             class="auth-field__input"
-                            placeholder="admin@provitfarmvillage.id"
+                            placeholder="Email"
                             autocomplete="username"
                             required
                             autofocus
@@ -82,10 +82,6 @@
                             />
                             <span>Ingat saya</span>
                         </label>
-
-                        <a href="{{ url('/forgot-password') }}" class="auth-forgot-link">
-                            Lupa kata sandi?
-                        </a>
                     </div>
 
                     <button type="submit" class="auth-submit-btn">Masuk</button>
