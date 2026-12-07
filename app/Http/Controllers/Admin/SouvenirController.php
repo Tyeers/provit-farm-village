@@ -40,11 +40,13 @@ class SouvenirController extends Controller
             'category' => ['required', 'string', 'in:Susu,Olahan,Merchandise,UMKM'],
             'price' => ['required', 'integer', 'min:0'],
             'stock' => ['required', 'integer', 'min:0'],
-            'image' => ['required', 'image', 'mimes:jpg,jpeg,png', 'max:5120'],
+            'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png', 'max:5120'],
         ]);
 
         // Menyimpan ke storage/app/public/souvenirs/<nama_acak>.jpg/png
-        $path = Storage::disk('public')->putFile('souvenirs', $request->file('image'));
+        $path = $request->hasFile('image')
+            ? Storage::disk('public')->putFile('souvenirs', $request->file('image'))
+            : null;
 
         Souvenir::create([
             'name' => $validated['name'],
@@ -67,6 +69,7 @@ class SouvenirController extends Controller
             'price' => ['required', 'integer', 'min:0'],
             'stock' => ['required', 'integer', 'min:0'],
             'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png', 'max:5120'],
+            'remove_image' => ['nullable'],
         ]);
 
         $data = [
@@ -80,8 +83,12 @@ class SouvenirController extends Controller
             if ($souvenir->image_path && Storage::disk('public')->exists($souvenir->image_path)) {
                 Storage::disk('public')->delete($souvenir->image_path);
             }
-
             $data['image_path'] = Storage::disk('public')->putFile('souvenirs', $request->file('image'));
+        } elseif ($request->input('remove_image') === '1') {
+            if ($souvenir->image_path && Storage::disk('public')->exists($souvenir->image_path)) {
+                Storage::disk('public')->delete($souvenir->image_path);
+            }
+            $data['image_path'] = null;
         }
 
         $souvenir->update($data);

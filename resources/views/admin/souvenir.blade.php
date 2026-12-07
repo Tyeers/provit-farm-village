@@ -67,27 +67,27 @@
                 </div>
             @endif
 
-            <!-- 3 KPI Cards -->
+            <!-- 3 KPI Cards dari DB -->
             <section class="kpi-grid kpi-grid--3" aria-label="Ringkasan Souvenir">
                 <article class="kpi-card">
                     <p class="kpi-card__label">Total produk</p>
-                    <p class="kpi-card__value">{{ $totalProducts ?? 12 }}</p>
+                    <p class="kpi-card__value">{{ $totalProducts }}</p>
                 </article>
 
                 <article class="kpi-card">
                     <p class="kpi-card__label">Stok menipis</p>
-                    <p class="kpi-card__value">{{ $lowStockCount ?? 2 }}</p>
+                    <p class="kpi-card__value">{{ $lowStockCount }}</p>
                     <p class="kpi-card__meta">Perlu restock</p>
                 </article>
 
                 <article class="kpi-card">
                     <p class="kpi-card__label">Kategori</p>
-                    <p class="kpi-card__value">{{ $categoryCount ?? 4 }}</p>
+                    <p class="kpi-card__value">{{ $categoryCount }}</p>
                     <p class="kpi-card__meta">Susu, olahan, merchandise, UMKM</p>
                 </article>
             </section>
 
-            <!-- Workspace: Grid Produk & Form Tambah/Edit -->
+            <!-- Workspace: Grid Produk dari DB & Form Tambah/Edit -->
             <section class="souvenir-workspace">
                 <div class="souvenir-grid">
                     @forelse ($souvenirs as $item)
@@ -137,18 +137,8 @@
                             </div>
                         </article>
                     @empty
-                        <article class="souvenir-card">
-                            <div class="souvenir-card__thumb"><span>Foto produk</span></div>
-                            <h2 class="souvenir-card__title">Susu Kambing Segar</h2>
-                            <div class="souvenir-card__tags">
-                                <span class="souvenir-tag">Susu</span>
-                                <span class="status-badge status-badge--verified">Tersedia</span>
-                            </div>
-                            <p class="souvenir-card__meta">Rp00.000 &middot; Stok 24</p>
-                            <div class="souvenir-card__actions">
-                                <button type="button" class="souvenir-card__btn">Edit</button>
-                                <button type="button" class="souvenir-card__btn">Hapus</button>
-                            </div>
+                        <article class="panel-card">
+                            <p class="kpi-card__meta">Belum ada data souvenir di database.</p>
                         </article>
                     @endforelse
                 </div>
@@ -204,7 +194,7 @@
                                 value="{{ old('price') }}"
                                 min="0"
                                 class="form-input"
-                                placeholder="Rp 00.000"
+                                placeholder="25000"
                                 required
                             >
                         </div>
@@ -215,28 +205,36 @@
                                 type="number"
                                 id="souvenir-stock"
                                 name="stock"
-                                value="{{ old('stock', 24) }}"
+                                value="{{ old('stock', 0) }}"
                                 min="0"
                                 class="form-input"
-                                placeholder="24"
+                                placeholder="0"
                                 required
                             >
                         </div>
 
                         <div class="form-group">
-                            <span class="form-group__label">Foto produk</span>
+                            <label class="form-label" for="souvenir-image">Foto produk</label>
+
+                            <input type="hidden" name="remove_image" id="remove-souvenir-image" value="0">
+
                             <label for="souvenir-image" class="upload-dropzone">
-                                <span>&#8679; Unggah gambar</span>
+                                <span class="upload-dropzone__title">&uarr; Unggah gambar</span>
                                 <span class="upload-dropzone__hint">JPG / PNG &middot; maks. 5 MB</span>
-                                <img id="image-preview" class="upload-dropzone__preview" alt="Pratinjau gambar">
                             </label>
+
                             <input
                                 type="file"
                                 id="souvenir-image"
                                 name="image"
-                                accept="image/jpeg,image/png"
-                                class="is-hidden"
+                                accept="image/jpg,image/jpeg,image/png"
+                                class="file-input-hidden"
                             >
+
+                            <div id="image-preview-wrap" style="display: none; margin-top: 10px;">
+                                <img id="image-preview" src="" alt="Preview foto produk" style="display: block; max-width: 100%; max-height: 160px; border-radius: 10px; object-fit: cover; margin-bottom: 8px;">
+                                <button type="button" id="btn-remove-image" class="btn-remove-image">Hapus gambar</button>
+                            </div>
                         </div>
 
                         <div class="form-actions">
@@ -269,7 +267,6 @@
             backdrop.addEventListener('click', () => toggleSidebar(false));
         }
 
-        // Pilih kategori pill
         const categoryInput = document.getElementById('souvenir-category');
         const categoryBtns = document.querySelectorAll('.category-pill-btn');
 
@@ -284,25 +281,12 @@
             btn.addEventListener('click', () => setActiveCategory(btn.dataset.category));
         });
 
-        // Pratinjau file gambar sebelum diunggah
         const fileInput = document.getElementById('souvenir-image');
+        const previewWrap = document.getElementById('image-preview-wrap');
         const previewImg = document.getElementById('image-preview');
+        const removeImageInput = document.getElementById('remove-souvenir-image');
+        const btnRemoveImage = document.getElementById('btn-remove-image');
 
-        fileInput.addEventListener('change', () => {
-            const file = fileInput.files?.[0];
-            if (!file) {
-                previewImg.classList.remove('is-visible');
-                return;
-            }
-            const reader = new FileReader();
-            reader.onload = (e) => {
-                previewImg.src = e.target.result;
-                previewImg.classList.add('is-visible');
-            };
-            reader.readAsDataURL(file);
-        });
-
-        // Mode Edit & Reset Form
         const souvenirForm = document.getElementById('souvenir-form');
         const formMethod = document.getElementById('form-method');
         const formTitle = document.getElementById('form-souvenir-title');
@@ -313,17 +297,49 @@
         const btnFocusAdd = document.getElementById('btn-focus-add');
         const storeUrl = "{{ route('admin.souvenir.store') }}";
 
+        function showPreview(src) {
+            if (!previewWrap || !previewImg) return;
+            previewImg.src = src;
+            previewWrap.style.display = 'block';
+        }
+
+        function hidePreview(markForRemoval = false) {
+            if (fileInput) fileInput.value = '';
+            if (previewImg) previewImg.src = '';
+            if (previewWrap) previewWrap.style.display = 'none';
+            if (removeImageInput) {
+                removeImageInput.value = markForRemoval ? '1' : '0';
+            }
+        }
+
+        fileInput?.addEventListener('change', () => {
+            const file = fileInput.files?.[0];
+            if (!file) {
+                hidePreview(false);
+                return;
+            }
+            if (removeImageInput) removeImageInput.value = '0';
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                showPreview(e.target.result);
+            };
+            reader.readAsDataURL(file);
+        });
+
+        btnRemoveImage?.addEventListener('click', () => {
+            const isEditMode = formMethod && formMethod.value === 'PUT';
+            hidePreview(isEditMode);
+        });
+
         function resetToCreateMode() {
             souvenirForm.action = storeUrl;
             formMethod.value = 'POST';
             formTitle.textContent = 'Tambah / Edit Souvenir';
             nameInput.value = '';
             priceInput.value = '';
-            stockInput.value = '24';
-            fileInput.value = '';
-            fileInput.required = true;
-            previewImg.src = '';
-            previewImg.classList.remove('is-visible');
+            stockInput.value = '0';
+            if (fileInput) fileInput.required = true;
+            hidePreview(false);
             setActiveCategory('Susu');
         }
 
@@ -336,25 +352,25 @@
                 nameInput.value = name;
                 priceInput.value = price;
                 stockInput.value = stock;
-                fileInput.required = false;
+                if (fileInput) fileInput.required = false;
+                if (removeImageInput) removeImageInput.value = '0';
                 setActiveCategory(category);
 
                 if (image) {
-                    previewImg.src = image;
-                    previewImg.classList.add('is-visible');
+                    showPreview(image);
                 } else {
-                    previewImg.classList.remove('is-visible');
+                    hidePreview(false);
                 }
 
                 nameInput.focus();
             });
         });
 
-        btnReset.addEventListener('click', resetToCreateMode);
-        btnFocusAdd.addEventListener('click', () => {
+        btnReset?.addEventListener('click', resetToCreateMode);
+        btnFocusAdd?.addEventListener('click', () => {
             resetToCreateMode();
             nameInput.focus();
         });
-    </script>
+</script>
 </body>
 </html>

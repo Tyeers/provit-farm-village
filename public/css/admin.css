@@ -1132,6 +1132,70 @@ body {
   color: #9e2f1d;
 }
 
+.file-input-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.upload-preview {
+  margin-top: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background-color: #f7f4ec;
+  border: 1px solid #e5dec9;
+  font-size: 0.8125rem;
+}
+
+.upload-preview__info {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.upload-preview__thumb {
+  width: 44px;
+  height: 44px;
+  object-fit: cover;
+  border-radius: 6px;
+  flex-shrink: 0;
+}
+
+.upload-preview__name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--dash-ink);
+}
+
+.btn-remove-image {
+  padding: 5px 10px;
+  border-radius: 8px;
+  border: 1px solid #e2b4b4;
+  background-color: #fff5f5;
+  color: #b42318;
+  font-family: var(--font-sans);
+  font-size: 0.75rem;
+  font-weight: 500;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.btn-remove-image:hover {
+  background-color: #fee4e2;
+}
+
 @media (max-width: 1180px) {
   .souvenir-workspace {
     grid-template-columns: 1fr;
@@ -1218,6 +1282,232 @@ body {
 }
 
 .table-action-link:hover {
+  color: var(--dash-accent-terracotta);
+  text-decoration: underline;
+}
+
+.table-action-link--danger:hover {
+  color: var(--dash-accent-red);
+}
+
+.form-textarea {
+  width: 100%;
+  min-height: 86px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  border: 1px solid #dfd7c7;
+  background-color: var(--dash-surface);
+  font-family: var(--font-sans);
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  color: var(--dash-ink);
+  resize: vertical;
+  outline: none;
+  transition: border-color var(--transition-fast);
+}
+
+.form-textarea::placeholder {
+  color: #a6aba4;
+}
+
+.form-textarea:focus {
+  border-color: var(--admin-sidebar-active);
+}
+
+/* Topbar & Judul Halaman Konsisten */
+.admin-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.admin-topbar__left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.admin-page-title {
+  font-family: var(--font-serif);
+  font-size: 2rem;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--dash-ink);
+  margin: 0 0 4px 0;
+}
+
+.admin-page-subtitle {
+  font-size: 0.875rem;
+  color: var(--dash-muted);
+  margin: 0;
+}
+
+.admin-topbar__actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+/* Filter Pill Tabs (Semua / Promo / Informasi) */
+.filter-pills {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 20px;
+}
+
+.filter-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 7px 16px;
+  border-radius: var(--radius-pill);
+  border: 1px solid #dfd7c7;
+  background-color: var(--dash-surface);
+  color: var(--dash-ink);
+  font-family: var(--font-sans);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  text-decoration: none;
+  transition: background-color var(--transition-fast), color var(--transition-fast), border-color var(--transition-fast);
+}
+
+.filter-pill:hover {
+  border-color: var(--admin-sidebar-active);
+  background-color: #f4efe4;
+}
+
+.filter-pill.is-active {
+  background-color: var(--admin-sidebar-active);
+  border-color: var(--admin-sidebar-active);
+  color: #ffffff;
+  font-weight: 600;
+}
+
+/* Header Tabel & Tombol + Tambah */
+.panel-card__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 18px;
+}
+
+.panel-card__header .panel-card__title,
+.panel-card__header h2 {
+  font-family: var(--font-serif);
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: var(--dash-ink);
+  margin: 0;
+}
+
+.btn-terracotta--sm {
+  padding: 8px 16px;
+  font-size: 0.75rem;
+  border-radius: var(--radius-pill);
+}
+
+/* Tabel Daftar Informasi & Promosi */
+.table-responsive {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.admin-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+}
+
+.admin-table thead th {
+  background-color: #f4efe4;
+  color: var(--dash-muted);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  text-align: left;
+  padding: 11px 14px;
+}
+
+.admin-table thead th:first-child {
+  border-top-left-radius: 8px;
+  border-bottom-left-radius: 8px;
+}
+
+.admin-table thead th:last-child {
+  border-top-right-radius: 8px;
+  border-bottom-right-radius: 8px;
+}
+
+.admin-table tbody td {
+  padding: 14px;
+  border-bottom: 1px solid #f0ebe0;
+  color: var(--dash-ink);
+  vertical-align: middle;
+}
+
+.admin-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+/* Badge Jenis & Aksi Inline */
+.badge-type-promo {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 11px;
+  border-radius: var(--radius-pill);
+  background-color: var(--dash-badge-pending-bg);
+  color: var(--dash-badge-pending-text);
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+
+.badge-type-info {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 11px;
+  border-radius: var(--radius-pill);
+  background-color: var(--dash-sand);
+  color: var(--dash-muted);
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+
+.table-inline-actions,
+.table-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.8125rem;
+  color: var(--dash-muted);
+}
+
+.table-inline-actions form,
+.table-actions form,
+.inline-form {
+  display: inline;
+  margin: 0;
+}
+
+.table-action-link,
+.table-link-btn {
+  padding: 0;
+  border: none;
+  background: transparent;
+  font-family: var(--font-sans);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--dash-ink);
+  cursor: pointer;
+  transition: color var(--transition-fast);
+}
+
+.table-action-link:hover,
+.table-link-btn:hover {
   color: var(--dash-accent-terracotta);
   text-decoration: underline;
 }
