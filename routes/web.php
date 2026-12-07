@@ -18,7 +18,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
 
     // Seluruh route admin wajib login & terdaftar sebagai admin
     Route::middleware('admin')->group(function () {
-        Route::get('/', function () {
+        Route::get('/dashboard', function () {
             return view('admin.dashboard');
         })->name('dashboard');
 
