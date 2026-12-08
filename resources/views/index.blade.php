@@ -75,6 +75,241 @@
         ];
     @endphp
 
+    <section class="hero-top-section" aria-label="Beranda Provit Farm Village">
+    {{-- 1. Hero Utama --}}
+        <div class="pfv-hero" style="--hero-bg: url('{{ asset('images/hero-provit.png') }}');">
+            <div class="pfv-hero__overlay"></div>
+
+            <div class="pfv-hero__content">
+                <span class="pfv-hero__badge">SUMBANG, BANYUMAS &middot; KAKI GUNUNG SLAMET</span>
+
+                <h1 class="pfv-hero__title">
+                    Belajar, bermain, dan menikmati susu kambing segar
+                </h1>
+
+                <p class="pfv-hero__desc">
+                    Agrowisata terpadu bergaya pedesaan Belanda &mdash; tempat keluarga belajar dunia peternakan, bertemu satwa jinah, dan bermain puas di udara segar.
+                </p>
+
+                <div class="pfv-hero__actions">
+                    <a href="#pemesanan-tiket" class="pfv-btn pfv-btn--terracotta">Beli Tiket Online</a>
+                    <a href="#wahana" class="pfv-btn pfv-btn--ghost">Lihat Wahana</a>
+                </div>
+
+                <div class="pfv-hero__info-bar" role="region" aria-label="Informasi kunjungan">
+                    <div class="pfv-info-item">
+                        <span class="pfv-info-item__label">JAM BUKA</span>
+                        <strong class="pfv-info-item__value">Setiap hari, 08.00 &ndash; 17.00 WIB</strong>
+                    </div>
+
+                    <div class="pfv-info-item">
+                        <span class="pfv-info-item__label">SHOW PEMERAHAN</span>
+                        <strong class="pfv-info-item__value">Setiap hari, 09.00 &ndash; 16.00 WIB</strong>
+                    </div>
+
+                    <div class="pfv-info-item">
+                        <span class="pfv-info-item__label">LOKASI</span>
+                        <strong class="pfv-info-item__value">Ciberem, Sumbang, Banyumas</strong>
+                    </div>
+
+                    <div class="pfv-info-item">
+                        <span class="pfv-info-item__label">TIKET MULAI</span>
+                        <strong class="pfv-info-item__value">Rp10.000 / orang</strong>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        {{-- 2. Banner Rombongan & Info/Promo --}}
+        <div class="pfv-group-banner-wrap">
+            <div class="pfv-group-banner" id="pfv-group-carousel">
+                <div class="pfv-group-banner__left">
+                    <span class="pfv-group-banner__pill">PAKET ROMBONGAN</span>
+
+                    <h2 class="pfv-group-banner__title">
+                        Rombongan sekolah &amp; komunitas? Nikmati harga grup spesial.
+                    </h2>
+
+                    <p class="pfv-group-banner__desc">
+                        Paket kunjungan edukasi: show pemerahan susu kambing, tur mini zoo, dan area bermain untuk satu rombongan.
+                    </p>
+
+                    <div class="pfv-group-banner__actions">
+                        <a href="#reservasi-rombongan" class="pfv-btn pfv-btn--light">Ajukan Reservasi Rombongan</a>
+                        <a href="#informasi-promosi" class="pfv-btn pfv-btn--outline-light">Lihat Info &amp; Promo</a>
+                    </div>
+                </div>
+
+                <div class="pfv-group-banner__right">
+                    <img
+                        src="{{ asset('images/rombongan-domba.png') }}"
+                        alt="Kunjungan edukasi rombongan di Provit Farm Village"
+                        class="pfv-group-banner__img"
+                    />
+                </div>
+            </div>
+
+            <div class="pfv-carousel-dots" aria-label="Indikator banner">
+                <button type="button" class="pfv-carousel-dot is-active" data-slide="0" aria-label="Slide 1"></button>
+                <button type="button" class="pfv-carousel-dot" data-slide="1" aria-label="Slide 2"></button>
+                <button type="button" class="pfv-carousel-dot" data-slide="2" aria-label="Slide 3"></button>
+            </div>
+        </div>
+    </section>
+
+    <section id="tentang-kami" class="about-section" aria-labelledby="about-heading">
+        <div class="about-container">
+            {{-- Kolom Kiri: Foto Dinding Lumut & Logo Provit Farm Village --}}
+            <div class="about-media">
+                <img
+                    src="{{ asset('images/tentang-provit-wall.jpg') }}"
+                    alt="Dinding lumut dan logo Provit Farm Village di Sumbang, Banyumas"
+                    class="about-media__img"
+                />
+            </div>
+
+            {{-- Kolom Kanan: Konten Tentang Kami, Statistik, Visi & Poin Unggulan --}}
+            <div class="about-content">
+                <span class="about-eyebrow">TENTANG KAMI</span>
+
+                <h2 id="about-heading" class="about-title">
+                    Desa peternakan kecil di kaki Gunung Slamet
+                </h2>
+
+                <p class="about-desc">
+                    Provit Farm Village adalah destinasi agrowisata terpadu di Sumbang, Banyumas, yang memadukan keasrian alam dengan edukasi dan rekreasi ramah keluarga. Jelajahi dunia peternakan modern lewat edukasi pengolahan susu kambing Sapera &mdash; ras unggul silangan Etawa betina (India) dan Sanen jantan (Swiss) &mdash; dari proses pemerahan hingga mencicipi hasilnya langsung[cite: 16].
+                </p>
+
+                <div class="about-stats" role="list" aria-label="Highlight Provit Farm Village">
+                    <div class="about-stat-card" role="listitem">
+                        <strong class="about-stat-card__value">2,5 ha</strong>
+                        <span class="about-stat-card__label">Lahan bergaya peternakan Belanda</span>
+                    </div>
+
+                    <div class="about-stat-card" role="listitem">
+                        <strong class="about-stat-card__value">Sapera</strong>
+                        <span class="about-stat-card__label">Kambing silangan Etawa &times; Sanen</span>
+                    </div>
+
+                    <div class="about-stat-card" role="listitem">
+                        <strong class="about-stat-card__value">Tiap hari</strong>
+                        <span class="about-stat-card__label">Buka 08.00 &ndash; 17.00 WIB</span>
+                    </div>
+                </div>
+
+                <div class="about-vision-card">
+                    <span class="about-vision-card__label">VISI</span>
+                    <blockquote class="about-vision-card__quote">
+                        Menjadi pusat eduwisata peternakan terpadu yang memadukan rekreasi, edukasi, dan pemberdayaan masyarakat[cite: 16].
+                    </blockquote>
+                </div>
+
+                <ul class="about-highlights">
+                    <li class="about-highlights__item">
+                        <span class="about-highlights__dot" aria-hidden="true"></span>
+                        <span>Edukasi interaktif tentang dunia peternakan untuk anak &amp; keluarga</span>
+                    </li>
+                    <li class="about-highlights__item">
+                        <span class="about-highlights__dot" aria-hidden="true"></span>
+                        <span>Memberdayakan UMKM dan membuka lapangan kerja warga sekitar</span>
+                    </li>
+                    <li class="about-highlights__item">
+                        <span class="about-highlights__dot" aria-hidden="true"></span>
+                        <span>Rekreasi ramah keluarga di suasana pedesaan yang nyaman &amp; sehat</span>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <section id="wahana" class="facilities-section" aria-labelledby="facilities-heading">
+        <div class="facilities-container">
+            <header class="facilities-header">
+                <span class="facilities-eyebrow">WAHANA &amp; FASILITAS</span>
+                <h2 id="facilities-heading" class="facilities-title">
+                    Satu hari penuh keseruan untuk seluruh keluarga
+                </h2>
+                <p class="facilities-subtitle">
+                    Belajar langsung dari peternak, bertemu satwa jinah, lalu bermain dan bersantai di tengah udara sejuk pedesaan.
+                </p>
+            </header>
+
+            <div class="facilities-grid">
+                {{-- Kartu 1: Edukasi Pemerahan Kambing --}}
+                <article class="facility-card">
+                    <div class="facility-card__media">
+                        <img
+                            src="{{ asset('images/wahana-pemerahan.jpg') }}"
+                            alt="Edukasi Pemerahan Kambing dan Animal Show di Provit Farm Village"
+                            class="facility-card__img"
+                        />
+                    </div>
+                    <div class="facility-card__body">
+                        <h3 class="facility-card__title">Edukasi Pemerahan Kambing</h3>
+                        <p class="facility-card__desc">
+                            Saksikan langsung pemerahan kambing Etawa &amp; Sanen, lalu cicipi susu segar yang sudah steril.
+                        </p>
+                        <span class="facility-card__badge">Setiap hari 09.00 &ndash; 16.00</span>
+                    </div>
+                </article>
+
+                {{-- Kartu 2: Mini Zoo --}}
+                <article class="facility-card">
+                    <div class="facility-card__media">
+                        <img
+                            src="{{ asset('images/wahana-mini-zoo.jpg') }}"
+                            alt="Area Mini Zoo dan pemberian pakan satwa di Provit Farm Village"
+                            class="facility-card__img"
+                        />
+                    </div>
+                    <div class="facility-card__body">
+                        <h3 class="facility-card__title">Mini Zoo</h3>
+                        <p class="facility-card__desc">
+                            Bertemu kelinci, burung, ayam langka, hingga reptil seperti iguana &mdash; aman dan ramah anak.
+                        </p>
+                        <span class="facility-card__badge">Termasuk tiket masuk</span>
+                    </div>
+                </article>
+
+                {{-- Kartu 3: Playground & Kolam Anak --}}
+                <article class="facility-card">
+                    <div class="facility-card__media">
+                        <img
+                            src="{{ asset('images/wahana-playground.png') }}"
+                            alt="Playground dan Kolam Anak di Provit Farm Village"
+                            class="facility-card__img"
+                        />
+                    </div>
+                    <div class="facility-card__body">
+                        <h3 class="facility-card__title">Playground &amp; Kolam Anak</h3>
+                        <p class="facility-card__desc">
+                            Arena bermain dan kolam renang anak yang aman agar si kecil bermain sepuasnya.
+                        </p>
+                        <span class="facility-card__badge">Playground Rp25.000 / anak</span>
+                    </div>
+                </article>
+
+                {{-- Kartu 4: Spot Foto Rumah Warna-warni --}}
+                <article class="facility-card">
+                    <div class="facility-card__media">
+                        <img
+                            src="{{ asset('images/wahana-spot-foto.jpg') }}"
+                            alt="Spot Foto Rumah Warna-warni bergaya pedesaan di Provit Farm Village"
+                            class="facility-card__img"
+                        />
+                    </div>
+                    <div class="facility-card__body">
+                        <h3 class="facility-card__title">Spot Foto Rumah Warna-warni</h3>
+                        <p class="facility-card__desc">
+                            Rumah-rumah mungil berwarna cerah dan ikon kambing ramah &mdash; latar favorit untuk foto keluarga.
+                        </p>
+                        <span class="facility-card__badge">Cocok untuk foto keluarga</span>
+                    </div>
+                </article>
+            </div>
+        </div>
+    </section>
+
     <section class="souvenir-section" id="souvenir">
         <div class="souvenir-container">
             <header class="souvenir-header">
@@ -306,6 +541,99 @@
         </div>
     </section>
 
+    <section id="kritik-saran" class="feedback-section">
+        <div class="feedback-container">
+            <div class="feedback-copy">
+                <span class="feedback-eyebrow">KRITIK &amp; SARAN</span>
+                <h2 class="feedback-heading">Pengalamanmu membantu kami tumbuh</h2>
+                <p class="feedback-desc">
+                    Ceritakan kesan, masukan, atau pertanyaan setelah berkunjung. Tim kami membaca setiap pesan dan menghubungi nomor yang dicantumkan.
+                </p>
+                <div class="feedback-note">
+                    <span class="feedback-note__dot" aria-hidden="true"></span>
+                    <span>Tanggapan kami kirimkan melalui nomor HP / WhatsApp yang Anda cantumkan[cite: 9].</span>
+                </div>
+            </div>
+
+            <form action="{{ route('feedback.store') }}" method="POST" class="feedback-card" id="public-feedback-form">
+                @csrf
+
+                @if (session('feedback_success'))
+                    <div class="feedback-alert feedback-alert--success">
+                        {{ session('feedback_success') }}
+                    </div>
+                @endif
+
+                @if ($errors->any())
+                    <div class="feedback-alert feedback-alert--error">
+                        {{ $errors->first() }}
+                    </div>
+                @endif
+
+                <div class="feedback-type-group" role="group" aria-label="Jenis pesan">
+                    @php
+                        $selectedType = old('type', 'Kritik');
+                    @endphp
+                    <input type="hidden" name="type" id="feedback-type-input" value="{{ $selectedType }}">
+
+                    @foreach (['Kritik', 'Saran', 'Pertanyaan'] as $jenis)
+                        <button
+                            type="button"
+                            class="feedback-type-btn {{ $selectedType === $jenis ? 'is-active' : '' }}"
+                            data-type="{{ $jenis }}"
+                        >
+                            {{ $jenis }}
+                        </button>
+                    @endforeach
+                </div>
+
+                <div class="feedback-row">
+                    <div class="feedback-field">
+                        <label for="feedback-name" class="feedback-label">Nama</label>
+                        <input
+                            type="text"
+                            id="feedback-name"
+                            name="name"
+                            value="{{ old('name') }}"
+                            placeholder="Nama lengkap"
+                            class="feedback-input"
+                            required
+                        >
+                    </div>
+
+                    <div class="feedback-field">
+                        <label for="feedback-phone" class="feedback-label">No. HP / WhatsApp</label>
+                        <input
+                            type="tel"
+                            id="feedback-phone"
+                            name="phone"
+                            value="{{ old('phone') }}"
+                            placeholder="Contoh: 081234567890"
+                            class="feedback-input"
+                            required
+                        >
+                    </div>
+                </div>
+
+                <div class="feedback-field">
+                    <label for="feedback-message" class="feedback-label">Pesan</label>
+                    <textarea
+                        id="feedback-message"
+                        name="message"
+                        rows="4"
+                        placeholder="Tulis kritik, saran, atau pertanyaanmu di sini..."
+                        class="feedback-textarea"
+                        required
+                    >{{ old('message') }}</textarea>
+                </div>
+
+                <button type="submit" class="feedback-submit-btn">
+                    Kirim Pesan
+                </button>
+            </form>
+        </div>
+    </section>
+
     @include('layouts.footer')
 
     <script>
@@ -384,6 +712,69 @@
 
             updateTotal();
         })();
+
+            document.addEventListener('DOMContentLoaded', () => {
+            const typeInput = document.getElementById('feedback-type-input');
+            const typeBtns = document.querySelectorAll('.feedback-type-btn');
+
+            typeBtns.forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    const chosen = btn.dataset.type;
+                    if (typeInput) typeInput.value = chosen;
+                    typeBtns.forEach((b) => b.classList.toggle('is-active', b === btn));
+                });
+            });
+
+            document.addEventListener('DOMContentLoaded', () => {
+            const slides = [
+                {
+                    pill: 'PAKET ROMBONGAN',
+                    title: 'Rombongan sekolah & komunitas? Nikmati harga grup spesial.',
+                    desc: 'Paket kunjungan edukasi: show pemerahan susu kambing, tur mini zoo, dan area bermain untuk satu rombongan.',
+                    img: "{{ asset('images/rombongan-domba.jpg') }}",
+                    alt: 'Kunjungan edukasi rombongan di Provit Farm Village',
+                },
+                {
+                    pill: 'INFO & PROMO',
+                    title: 'Promo liburan keluarga & show pemerahan susu kambing segar.',
+                    desc: 'Nikmati pengalaman memberi pakan satwa jinak, edukasi peternakan, dan promo menarik untuk keluarga.',
+                    img: "{{ asset('images/rombongan-domba.jpg') }}",
+                    alt: 'Promo dan aktivitas keluarga di Provit Farm Village',
+                },
+                {
+                    pill: 'KUNJUNGAN EDUKASI',
+                    title: 'Belajar langsung bersama tim peternakan di kaki Gunung Slamet.',
+                    desc: 'Cocok untuk studi lapangan siswa, komunitas hobi, maupun wisata keluarga akhir pekan.',
+                    img: "{{ asset('images/rombongan-domba.jpg') }}",
+                    alt: 'Kunjungan edukasi di Provit Farm Village',
+                },
+            ];
+
+            const dots = document.querySelectorAll('.pfv-carousel-dot');
+            const pillEl = document.querySelector('.pfv-group-banner__pill');
+            const titleEl = document.querySelector('.pfv-group-banner__title');
+            const descEl = document.querySelector('.pfv-group-banner__desc');
+            const imgEl = document.querySelector('.pfv-group-banner__img');
+
+            dots.forEach((dot) => {
+                dot.addEventListener('click', () => {
+                    const idx = Number(dot.dataset.slide || 0);
+                    const item = slides[idx];
+                    if (!item) return;
+
+                    if (pillEl) pillEl.textContent = item.pill;
+                    if (titleEl) titleEl.textContent = item.title;
+                    if (descEl) descEl.textContent = item.desc;
+                    if (imgEl) {
+                        imgEl.src = item.img;
+                        imgEl.alt = item.alt;
+                    }
+
+                    dots.forEach((d) => d.classList.toggle('is-active', d === dot));
+                });
+            });
+        });
+        });
     </script>
 </body>
 </html>
