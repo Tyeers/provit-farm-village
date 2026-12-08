@@ -178,69 +178,55 @@
                         </div>
                     </div>
 
-                @php
-                    $formatWa = function (?string $raw): string {
-                        $digits = preg_replace('/[^0-9]/', '', (string) $raw);
-                        if ($digits === '') {
-                            return '';
-                        }
-                        if (str_starts_with($digits, '0')) {
-                            return '62' . substr($digits, 1);
-                        }
-                        return $digits;
-                    };
+                    @if ($firstReservation)
+                        <form
+                            id="reservation-action-form"
+                            method="POST"
+                            action="{{ route('admin.group-reservations.update', $firstReservation->id) }}"
+                        >
+                            @csrf
+                            @method('PATCH')
 
-                    $initialWa = $firstReservation ? $formatWa($firstReservation->whatsapp) : '';
-                @endphp
+                            <div class="detail-field">
+                                <label for="admin-note" class="detail-field__label">Catatan admin</label>
+                                <textarea
+                                    id="admin-note"
+                                    name="admin_note"
+                                    class="detail-field__textarea"
+                                    placeholder="Harga grup, jadwal show, dll."
+                                >{{ $firstReservation->admin_notes }}</textarea>
+                            </div>
 
-                @if ($firstReservation)
-                    <form
-                        id="reservation-action-form"
-                        method="POST"
-                        action="{{ route('admin.group-reservations.update', $firstReservation->id) }}"
-                    >
-                        @csrf
-                        @method('PATCH')
-
-                        <div class="detail-field">
-                            <label for="admin-note" class="detail-field__label">Catatan admin</label>
-                            <textarea
-                                id="admin-note"
-                                name="admin_note"
-                                class="detail-field__textarea"
-                                placeholder="Harga grup, jadwal show, dll."
-                            >{{ $firstReservation->admin_notes }}</textarea>
-                        </div>
-
-                        <div class="verify-actions">
-                            <button
-                                type="submit"
-                                name="action"
-                                value="confirm"
-                                class="btn-approve"
-                            >
-                                Konfirmasi
-                            </button>
-                            <button
-                                type="submit"
-                                name="action"
-                                value="reject"
-                                class="btn-reject"
-                            >
-                                Tolak
-                            </button>
-                            <a
-                                id="btn-wa-pic"
-                                href="{{ $initialWa ? 'https://wa.me/' . $initialWa : '#' }}"
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                class="btn-wa-pic"
-                            >
-                                WA PIC
-                            </a>
-                        </div>
-                    </form>
-                @endif
+                            <div class="verify-actions">
+                                <button
+                                    type="submit"
+                                    name="action"
+                                    value="confirm"
+                                    class="btn-approve"
+                                >
+                                    Konfirmasi
+                                </button>
+                                <button
+                                    type="submit"
+                                    name="action"
+                                    value="reject"
+                                    class="btn-reject"
+                                >
+                                    Tolak
+                                </button>
+                                <a
+                                    id="btn-wa-pic"
+                                    href="#"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    class="btn-outline-action"
+                                    style="display: none;"
+                                >
+                                    WA Pelanggan
+                                </a>
+                            </div>
+                        </form>
+                    @endif
                 </aside>
             </section>
         </main>
@@ -250,7 +236,6 @@
         const sidebarBtn = document.getElementById('admin-menu-btn');
         const sidebar = document.getElementById('admin-sidebar');
         const backdrop = document.getElementById('sidebar-backdrop');
-        const waLinkBtn = document.getElementById('btn-wa-pic');
 
         function toggleSidebar(forceState) {
             const shouldOpen = typeof forceState === 'boolean'
@@ -302,7 +287,52 @@
         const detailWhatsapp = document.getElementById('detail-whatsapp');
         const adminNote = document.getElementById('admin-note');
         const actionForm = document.getElementById('reservation-action-form');
+        const waLinkBtn = document.getElementById('btn-wa-pic');
         const baseUpdateUrl = "{{ url('/admin/reservasi-rombongan') }}";
+
+        let currentReservationMeta = {
+            institution: @json($firstReservation?->institution_name ?? ''),
+            type: @json($firstReservation?->group_type ?? ''),
+            date: @json($firstReservation ? $firstReservation->visit_date->translatedFormat('d M Y') : ''),
+            participants: @json($firstReservation ? $firstReservation->participant_count . ' orang' : ''),
+            pic: @json($firstReservation?->pic_name ?? ''),
+            whatsapp: @json($firstReservation?->whatsapp ?? ''),
+        };
+
+        function normalizeWaNumber(raw) {
+            const digits = String(raw || '').replace(/\D/g, '');
+            if (!digits) return '';
+            if (digits.startsWith('0')) return '62' + digits.slice(1);
+            if (digits.startsWith('8')) return '62' + digits;
+            return digits;
+        }
+
+        function updateWaButtonHref() {
+            if (!waLinkBtn) return;
+            const phone = normalizeWaNumber(currentReservationMeta.whatsapp);
+            if (!phone) {
+                waLinkBtn.style.display = 'none';
+                waLinkBtn.href = '#';
+                return;
+            }
+
+            const noteText = (adminNote?.value || '').trim();
+            const lines = [
+                `Halo ${currentReservationMeta.pic || 'Kak/Bu'}, kami dari tim *Provit Farm Village* menindaklanjuti pengajuan reservasi rombongan:`,
+                `- Instansi: *${currentReservationMeta.institution}* (${currentReservationMeta.type})`,
+                `- Tanggal kunjungan: *${currentReservationMeta.date}*`,
+                `- Jumlah peserta: *${currentReservationMeta.participants}*`,
+            ];
+
+            if (noteText) {
+                lines.push(`- Catatan/Info: ${noteText}`);
+            }
+
+            waLinkBtn.href = `https://wa.me/${phone}?text=${encodeURIComponent(lines.join('\n'))}`;
+            waLinkBtn.style.display = 'inline-flex';
+        }
+
+        adminNote?.addEventListener('input', updateWaButtonHref);
 
         rows.forEach((row) => {
             row.addEventListener('click', () => {
@@ -321,60 +351,6 @@
                 if (actionForm) {
                     actionForm.action = `${baseUpdateUrl}/${id}`;
                 }
-            });
-        });
-
-        const waLinkBtn = doc   ument.getElementById('btn-wa-pic');
-
-        let currentReservationMeta = {
-            institution: "{{ $firstReservation?->institution_name ?? '' }}",
-            type: "{{ $firstReservation?->group_type ?? '' }}",
-            date: "{{ $firstReservation ? $firstReservation->visit_date->translatedFormat('d M Y') : '' }}",
-            participants: "{{ $firstReservation ? $firstReservation->participant_count . ' orang' : '' }}",
-            pic: "{{ $firstReservation?->pic_name ?? '' }}",
-            whatsapp: "{{ $firstReservation?->whatsapp ?? '' }}",
-        };
-
-        function normalizeWaNumber(raw) {
-            const digits = String(raw || '').replace(/\D/g, '');
-            if (!digits) return '';
-            if (digits.startsWith('0')) {
-                return '62' + digits.slice(1);
-            }
-            return digits;
-        }
-
-        function updateWaButtonHref() {
-            if (!waLinkBtn) return;
-            const phone = normalizeWaNumber(currentReservationMeta.whatsapp);
-            if (!phone) {
-                waLinkBtn.href = '#';
-                return;
-            }
-
-            const noteText = (adminNote?.value || '').trim();
-            const lines = [
-                `Halo ${currentReservationMeta.pic || 'Kak/Bu'}, kami dari tim *Provit Farm Village* menindaklanjuti pengajuan reservasi rombongan:`,
-                `- Instansi: *${currentReservationMeta.institution}* (${currentReservationMeta.type})`,
-                `- Tanggal kunjungan: *${currentReservationMeta.date}*`,
-                `- Jumlah peserta: *${currentReservationMeta.participants}*`,
-            ];
-
-            if (noteText) {
-                lines.push(`- Catatan/Info: ${noteText}`);
-            }
-
-            const encodedText = encodeURIComponent(lines.join('\n'));
-            waLinkBtn.href = `https://wa.me/${phone}?text=${encodedText}`;
-        }
-
-        // Perbarui isi pesan WA jika admin mengubah catatan sebelum klik WA PIC
-        adminNote?.addEventListener('input', updateWaButtonHref);
-
-        // Perbarui detail + link WA saat baris tabel diklik
-        rows.forEach((row) => {
-            row.addEventListener('click', () => {
-                const { id, institution, type, date, participants, pic, whatsapp, note } = row.dataset;
 
                 currentReservationMeta = {
                     institution: institution || '',
@@ -389,8 +365,8 @@
             });
         });
 
-        // Inisialisasi saat halaman pertama kali dimuat
         updateWaButtonHref();
     </script>
 </body>
 </html>
+```[cite: 8, 9]

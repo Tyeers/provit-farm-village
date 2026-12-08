@@ -440,6 +440,20 @@
                         <input type="hidden" id="ticket-qty" name="quantity" value="1">
                     </div>
 
+                    <!-- Nama PIC -->
+                    <div class="ticket-form-group">
+                        <label for="buyer-pic-name" class="ticket-field-label">Nama penanggung jawab (PIC)</label>
+                        <input
+                            type="text"
+                            id="buyer-pic-name"
+                            name="pic_name"
+                            class="ticket-input"
+                            value="{{ old('pic_name') }}"
+                            placeholder="Contoh: Budi Santoso"
+                            required
+                        >
+                    </div>
+
                     <!-- No. WhatsApp -->
                     <div class="ticket-form-group">
                         <label for="buyer-whatsapp" class="ticket-field-label">No. WhatsApp</label>

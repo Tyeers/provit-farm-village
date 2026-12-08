@@ -19,6 +19,9 @@
 
     @php
         $paymentInfo = session('payment_info');
+        if ($paymentInfo) {
+            session()->forget('payment_info');
+        }
 
         $order = $order ?? [
             'code' => 'PFV-260001',
@@ -48,18 +51,41 @@
                 'title' => 'Transfer Bank',
                 'detail' => 'Bank BRI — 0091-01-002345-50-5 a.n. PT SNS 21 (Provit Farm Village)',
                 'note' => 'Pastikan nominal transfer sesuai total bayar agar verifikasi lebih cepat.',
+                'qr' => null,
             ],
             'qris' => [
                 'title' => 'QRIS',
-                'detail' => 'NMID: ID1026009123456 — Provit Farm Village',
+                'detail' => 'NMID: ID2025424448517 — PROVIT TIKET KEDAI',
                 'note' => 'Scan kode QR melalui mobile banking atau e-wallet, lalu unggah bukti transaksi.',
+                'qr' => asset('images/qris-provit.webp'),
             ],
             'e_wallet' => [
                 'title' => 'E-Wallet (OVO / GoPay / DANA)',
                 'detail' => 'Nomor Tujuan: 0812-3456-7890 a.n. Provit Farm Village',
                 'note' => 'Cantumkan kode pesanan pada catatan pembayaran bila tersedia.',
+                'qr' => null,
             ],
         ];
+
+        // Ganti dengan nomor WhatsApp admin/ticketing Provit Farm Village (format 628...)
+        $adminWaNumber = '6282223287473';
+        $firstItem = $order['items'][0] ?? null;
+        $itemSummary = $firstItem
+            ? ($firstItem['name'] . ' x' . $firstItem['qty'])
+            : 'Tiket Provit Farm Village';
+        $formattedTotal = 'Rp' . number_format($order['total_amount'] ?? 0, 0, ',', '.');
+        $activeMethodTitle = $paymentInstructions[$selectedMethod]['title'] ?? 'Transfer Bank';
+
+        $waConfirmText = implode("\n", [
+            "Halo Admin *Provit Farm Village*, saya ingin konfirmasi pembayaran tiket:",
+            "- Kode Pesanan: *{$order['code']}*",
+            "- Paket: {$itemSummary}",
+            "- Tanggal Kunjungan: {$order['visit_date']}",
+            "- Metode Bayar: {$activeMethodTitle}",
+            "- Total Bayar: *{$formattedTotal}*",
+            "Mohon konfirmasi status pesanan dan pengiriman e-tiketnya. Terima kasih!",
+        ]);
+        $waConfirmUrl = 'https://wa.me/' . $adminWaNumber . '?text=' . rawurlencode($waConfirmText);
     @endphp
 
     <main class="payment-page">
@@ -108,11 +134,25 @@
                     </div>
                     <p class="payment-detail-banner__text">{{ $activeInst['detail'] }}</p>
                     <p class="payment-detail-banner__sub">{{ $activeInst['note'] }}</p>
-                    @if (!empty($paymentInfo['proof_path']))
-                        <p class="payment-detail-banner__sub">
-                            Bukti terunggah: <a href="{{ asset('storage/' . $paymentInfo['proof_path']) }}" target="_blank" rel="noopener">Lihat file bukti</a>
-                        </p>
+                    @if (!empty($paymentInfo['open_wa']))
+                        <script>
+                            window.open(@json($waConfirmUrl), '_blank', 'noopener');
+                        </script>
                     @endif
+                    <div style="margin-top: 12px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center;">
+                        <a
+                            href="{{ $waConfirmUrl }}"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            class="btn-confirm-payment"
+                            style="text-decoration: none; background-color: #1f6f43;"
+                        >
+                            Konfirmasi via WhatsApp
+                        </a>
+                        <span class="payment-detail-banner__sub" style="margin: 0;">
+                            Langsung kirim konfirmasi ke WA admin tanpa perlu login.
+                        </span>
+                    </div>
                 </div>
             @endif
 
@@ -179,6 +219,14 @@
                         <div id="payment-method-preview" class="payment-method-details">
                             <strong>{{ $paymentInstructions[$selectedMethod]['title'] }}:</strong>
                             {{ $paymentInstructions[$selectedMethod]['detail'] }}
+
+                            <div id="qris-preview-box" style="{{ $selectedMethod === 'qris' ? 'margin-top: 12px;' : 'display: none; margin-top: 12px;' }}">
+                                <img
+                                    src="{{ asset('images/qris-provit.webp') }}"
+                                    alt="QRIS Provit Tiket Kedai (NMID ID2025424448517)"
+                                    style="display: block; max-width: 240px; width: 100%; height: auto; border-radius: 10px; border: 1px solid #e5dec9;"
+                                >
+                            </div>
                         </div>
                     </section>
 
@@ -196,10 +244,16 @@
                             name="payment_proof"
                             accept="image/jpeg,image/png"
                             style="display: none;"
+                            required
                         >
 
                         <div class="payment-actions">
-                            <button type="submit" class="btn-confirm-payment">Konfirmasi Pembayaran</button>
+                            <button type="submit" name="after_action" value="web" class="btn-confirm-payment">
+                                Konfirmasi Pembayaran
+                            </button>
+                            <button type="submit" name="after_action" value="whatsapp" class="btn-back-outline">
+                                Simpan &amp; Konfirmasi via WA
+                            </button>
                             <a href="{{ $order['back_url'] }}" class="btn-back-outline">Kembali</a>
                         </div>
                     </section>
@@ -242,7 +296,7 @@
                     </div>
 
                     <p class="payment-summary__footnote">
-                        Setelah bukti diunggah, pembayaran diverifikasi oleh petugas ticketing. E-tiket dikirim via WhatsApp setelah terverifikasi.
+                        Setelah bukti diunggah, pembayaran diverifikasi oleh petugas ticketing via web admin dan konfirmasi dapat dikirim lewat WhatsApp tanpa login.
                     </p>
                 </aside>
             </form>
@@ -256,9 +310,11 @@
 
             const methodTexts = {
                 transfer_bank: '<strong>Transfer Bank:</strong> Bank BRI — 0091-01-002345-50-5 a.n. PT SNS 21 (Provit Farm Village).',
-                qris: '<strong>QRIS:</strong> NMID: ID1026009123456 — Provit Farm Village (scan lewat mobile banking / e-wallet).',
+                qris: '<strong>QRIS:</strong> NMID: ID2025424448517 — Provit Farm Village (scan lewat mobile banking / e-wallet).',
                 e_wallet: '<strong>E-Wallet:</strong> Nomor Tujuan: 0812-3456-7890 a.n. Provit Farm Village (OVO, GoPay, DANA).',
             };
+
+            const qrisBox = document.getElementById('qris-preview-box');
 
             methodItems.forEach((item) => {
                 const radio = item.querySelector('.payment-method-radio');
@@ -266,7 +322,11 @@
                     methodItems.forEach((el) => el.classList.remove('is-selected'));
                     if (radio.checked) {
                         item.classList.add('is-selected');
-                        previewBox.innerHTML = methodTexts[radio.value] || methodTexts.transfer_bank;
+                        const detailHtml = methodTexts[radio.value] || methodTexts.transfer_bank;
+                        if (qrisBox) {
+                            qrisBox.style.display = radio.value === 'qris' ? 'block' : 'none';
+                        }
+                        previewBox.innerHTML = detailHtml + (qrisBox ? qrisBox.outerHTML : '');
                     }
                 });
             });

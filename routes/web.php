@@ -6,78 +6,33 @@ use App\Http\Controllers\Admin\GroupReservationController as GroupReservationAdm
 use App\Http\Controllers\Admin\PromotionController;
 use App\Http\Controllers\Admin\RekapPemesananController;
 use App\Http\Controllers\Admin\SouvenirController;
+use App\Http\Controllers\Admin\TicketOrderController as AdminTicketOrderController;
 use App\Http\Controllers\FeedbackController;
 use App\Http\Controllers\GroupReservationController;
-use Illuminate\Http\Request;
+use App\Http\Controllers\TicketOrderController;
 use Illuminate\Support\Facades\Route;
-use Illuminate\Support\Facades\Storage;
 
 Route::get('/', function () {
     return view('index');
 })->name('home');
 
 Route::get('/tiket/pembayaran', function () {
-    return view('tiket.pembayaran');
+    $order = session('pending_ticket_draft');
+
+    return view('tiket.pembayaran', compact('order'));
 })->name('tickets.payment');
 
-Route::post('/kritik-saran', [FeedbackController::class, 'store'])->name('feedback.store');
+Route::post('/tiket/pembayaran', [TicketOrderController::class, 'createFromIndex'])
+    ->name('tickets.payment.store');
+
+Route::post('/tiket/pembayaran/konfirmasi', [TicketOrderController::class, 'confirmPayment'])
+    ->name('tickets.payment.confirm');
+
+Route::post('/kritik-saran', [FeedbackController::class, 'store'])
+    ->name('feedback.store');
 
 Route::post('/reservasi-rombongan', [GroupReservationController::class, 'store'])
     ->name('group-reservations.store');
-
-Route::post('/tiket/pembayaran', function (Request $request) {
-    $packagePrices = [
-        'Tiket Reguler (Sapera)' => ['weekday' => 20000, 'weekend' => 25000],
-        'Tiket Paket Anglo' => ['weekday' => 30000, 'weekend' => 35000],
-        'Tiket Paket Merino' => ['weekday' => 45000, 'weekend' => 50000],
-    ];
-
-    $packageName = $request->input('ticket_package', 'Tiket Reguler (Sapera)');
-    $dayType = $request->input('day_type', 'weekday') === 'weekend' ? 'weekend' : 'weekday';
-    $qty = max(1, (int) $request->input('quantity', 1));
-    $unitPrice = $packagePrices[$packageName][$dayType] ?? 20000;
-    $subtotal = $unitPrice * $qty;
-
-    $dayLabel = $dayType === 'weekend' ? 'Weekend & Public Holiday' : 'Weekday';
-
-    $order = [
-        'code' => 'PFV-' . now()->format('y') . str_pad((string) random_int(1, 9999), 4, '0', STR_PAD_LEFT),
-        'status' => 'Menunggu pembayaran',
-        'visit_date' => $request->filled('visit_date') ? $request->input('visit_date') : 'Belum dipilih',
-        'whatsapp' => $request->input('whatsapp', '-'),
-        'items' => [
-            [
-                'name' => "{$packageName} ({$dayLabel})",
-                'qty' => $qty,
-                'unit_price' => $unitPrice,
-                'subtotal' => $subtotal,
-            ],
-        ],
-        'total_amount' => $subtotal,
-        'back_url' => url('/#tiket'),
-        'submit_url' => url('/tiket/pembayaran/konfirmasi'),
-    ];
-
-    return view('tiket.pembayaran', compact('order'));
-})->name('tickets.payment.store');
-
-Route::post('/tiket/pembayaran/konfirmasi', function (Request $request) {
-    $validated = $request->validate([
-        'order_code' => ['required', 'string', 'max:50'],
-        'payment_method' => ['required', 'in:transfer_bank,qris,e_wallet'],
-        'payment_proof' => ['nullable', 'image', 'mimes:jpg,jpeg,png', 'max:5120'],
-    ]);
-
-    $proofPath = null;
-    if ($request->hasFile('payment_proof')) {
-        $proofPath = Storage::disk('public')->putFile('payments', $request->file('payment_proof'));
-    }
-
-    return back()->with('payment_info', [
-        'method' => $validated['payment_method'],
-        'proof_path' => $proofPath,
-    ]);
-})->name('tickets.payment.confirm');
 
 Route::prefix('admin')->name('admin.')->group(function () {
     // Route autentikasi admin
@@ -91,9 +46,12 @@ Route::prefix('admin')->name('admin.')->group(function () {
             return view('admin.dashboard');
         })->name('dashboard');
 
-        Route::get('/pemesanan-tiket', function () {
-            return view('admin.pemesanan-tiket');
-        })->name('pemesanan-tiket.index');
+    Route::get('/pemesanan-tiket', [AdminTicketOrderController::class, 'index'])
+            ->name('pemesanan-tiket.index');
+        Route::patch('/pemesanan-tiket/{ticketOrder}/setujui', [AdminTicketOrderController::class, 'approve'])
+            ->name('pemesanan-tiket.approve');
+        Route::patch('/pemesanan-tiket/{ticketOrder}/tolak', [AdminTicketOrderController::class, 'reject'])
+            ->name('pemesanan-tiket.reject');
 
         Route::get('/reservasi-rombongan', [GroupReservationAdminController::class, 'index'])
             ->name('group-reservations.index');
