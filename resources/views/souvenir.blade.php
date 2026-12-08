@@ -12,6 +12,7 @@
     
     <!-- Vite Helper untuk meload vanilla CSS eksternal -->
     @vite(['resources/css/souvenir.css'])
+    <link rel="stylesheet" href="{{ asset('css/animasi.css') }}">
 </head>
 <body>
 
@@ -76,5 +77,6 @@
         </div>
     </section>
 
+    <script src="{{ asset('js/animasi.js') }}"></script>
 </body>
 </html>

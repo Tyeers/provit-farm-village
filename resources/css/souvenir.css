@@ -86,13 +86,13 @@ body {
     border: 1px solid var(--card-border);
     border-radius: 16px;
     overflow: hidden;
-    transition: transform 0.25s ease, box-shadow 0.25s ease;
+    transition: translate 0.25s ease, box-shadow 0.25s ease;
     display: flex;
     flex-direction: column;
 }
 
 .souvenir-card:hover {
-    transform: translateY(-4px);
+    translate: 0 -4px;
     box-shadow: 0 12px 24px rgba(43, 66, 50, 0.06);
 }
 

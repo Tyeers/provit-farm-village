@@ -1,0 +1,276 @@
+/* ==========================================================================
+   Provit Farm Village - Motion Pack
+   Letakkan di: public/css/animasi.css
+   Pasangan file: public/js/animasi.js
+   ========================================================================== */
+
+:root {
+    /* Ganti warna ini dengan warna utama dari desain Figma kamu */
+    --anim-accent: #3f7d3a;
+    --anim-accent-2: #9bc53d;
+    --anim-ease: cubic-bezier(0.22, 1, 0.36, 1);
+    --anim-dur: 0.85s;
+}
+
+
+/* --------------------------------------------------------------------------
+   1. KEADAAN AWAL (disembunyikan) - hanya aktif kalau JS berjalan,
+      jadi konten tetap tampil normal bila JS gagal dimuat.
+   -------------------------------------------------------------------------- */
+
+html.anim-ready .anim-wait {
+    opacity: 0;
+}
+
+
+/* naik halus: judul, kartu */
+
+html.anim-ready .anim-wait[data-anim="rise"] {
+    translate: 0 18px;
+}
+
+
+/* masuk dari kiri / kanan: pakai atribut data-anim="left" atau "right" */
+
+html.anim-ready .anim-wait[data-anim="left"] {
+    translate: -32px 0;
+}
+
+html.anim-ready .anim-wait[data-anim="right"] {
+    translate: 32px 0;
+}
+
+
+/* pembuka halaman: naik dengan lembut */
+
+html.anim-ready .anim-wait[data-anim="hero"] {
+    translate: 0 30px;
+}
+
+/* gambar: muncul halus dengan zoom yang sangat ringan */
+
+html.anim-ready .anim-wait[data-anim="unveil"] {
+    scale: 1.04;
+}
+
+
+/* --------------------------------------------------------------------------
+   2. KEADAAN BERJALAN (transisi ke tampilan normal)
+   -------------------------------------------------------------------------- */
+
+html.anim-ready .anim-run {
+    transition: opacity var(--anim-dur) var(--anim-ease), translate var(--anim-dur) var(--anim-ease), scale var(--anim-dur) var(--anim-ease);
+    transition-delay: var(--anim-delay, 0s);
+    opacity: 1;
+    translate: 0 0;
+    scale: 1;
+}
+
+html.anim-ready .anim-transitioning {
+    will-change: opacity, translate, scale;
+}
+
+
+/* --------------------------------------------------------------------------
+   3. BAR PROGRES SCROLL (garis tipis di paling atas layar)
+   -------------------------------------------------------------------------- */
+
+.anim-progress {
+    position: fixed;
+    inset: 0 0 auto 0;
+    height: 3px;
+    z-index: 99999;
+    pointer-events: none;
+    transform: scaleX(0);
+    transform-origin: left center;
+    background: linear-gradient(90deg, var(--anim-accent), var(--anim-accent-2));
+}
+
+
+/* --------------------------------------------------------------------------
+   4. NAVBAR: bayangan lembut setelah halaman di-scroll
+   -------------------------------------------------------------------------- */
+
+:where(header, nav) {
+    transition: box-shadow 0.4s ease, background-color 0.4s ease;
+}
+
+.anim-scrolled {
+    box-shadow: 0 10px 30px rgba(24, 48, 24, 0.14);
+}
+
+
+/* --------------------------------------------------------------------------
+   5. SENTUHAN: umpan balik saat ditekan (HP, tablet, mouse)
+      Memakai :where() supaya tidak menimpa gaya tombolmu sendiri.
+   -------------------------------------------------------------------------- */
+
+:where(button, a[class*="btn"], input[type="submit"], [role="button"]) {
+    transition: translate 0.18s var(--anim-ease), box-shadow 0.3s ease, background-color 0.3s ease, color 0.3s ease;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+}
+
+:where(button, a[class*="btn"], input[type="submit"], [role="button"]):active {
+    translate: 0 1px;
+}
+
+:where(button, a[class*="btn"], input[type="submit"], [role="button"]):focus-visible {
+    outline: 3px solid rgba(63, 125, 58, 0.48);
+    outline-offset: 3px;
+}
+
+/* riak (ripple) di titik sentuh */
+
+.anim-ripple {
+    position: absolute;
+    border-radius: 50%;
+    background: radial-gradient(circle, currentColor 0%, transparent 72%);
+    opacity: 0.16;
+    transform: scale(0);
+    pointer-events: none;
+    animation: anim-ripple 0.72s var(--anim-ease) forwards;
+}
+
+@keyframes anim-ripple {
+    to {
+        transform: scale(1);
+        opacity: 0;
+    }
+}
+
+
+/* kartu: terangkat tipis. Hanya di perangkat yang punya mouse,
+   supaya tidak "menempel" di layar sentuh. */
+
+:where(.about-stat-card, .about-vision-card, .facility-card, .souvenir-card, .ticket-card-light, .ticket-card-dark, .day-type-card, .payment-card, .payment-summary-card, .feedback-card, .location-card) {
+    transition: translate 0.45s var(--anim-ease), scale 0.2s ease, box-shadow 0.45s ease;
+}
+
+:where(.about-stat-card, .about-vision-card, .facility-card, .souvenir-card, .ticket-card-light, .ticket-card-dark, .day-type-card, .payment-card, .payment-summary-card, .feedback-card, .location-card):active {
+    scale: 0.99;
+    box-shadow: 0 8px 22px rgba(24, 48, 24, 0.12);
+}
+
+@media (hover: hover) and (pointer: fine) {
+    :where(.about-stat-card, .about-vision-card, .facility-card, .souvenir-card, .ticket-card-light, .ticket-card-dark, .day-type-card, .payment-card, .payment-summary-card, .feedback-card, .location-card):hover {
+        translate: 0 -5px;
+        box-shadow: 0 18px 38px rgba(24, 48, 24, 0.16);
+    }
+}
+
+
+/* --------------------------------------------------------------------------
+   6. ANIMASI PILIHAN (aktifkan dengan menambah class di HTML)
+   -------------------------------------------------------------------------- */
+
+
+/* mengambang pelan: <img class="anim-float"> (daun, ikon, ilustrasi) */
+
+.anim-float {
+    animation: anim-float 6s ease-in-out infinite;
+}
+
+.anim-float-slow {
+    animation: anim-float 9s ease-in-out infinite;
+}
+
+@keyframes anim-float {
+    0%,
+    100% {
+        translate: 0 0;
+    }
+    50% {
+        translate: 0 -14px;
+    }
+}
+
+
+/* bergoyang seperti ditiup angin: <img class="anim-sway"> */
+
+.anim-sway {
+    transform-origin: 50% 100%;
+    animation: anim-sway 7s ease-in-out infinite;
+}
+
+@keyframes anim-sway {
+    0%,
+    100% {
+        rotate: -2.5deg;
+    }
+    50% {
+        rotate: 2.5deg;
+    }
+}
+
+
+/* zoom perlahan untuk foto hero: <img class="anim-kenburns"> */
+
+.anim-kenburns {
+    animation: anim-kenburns 20s ease-in-out infinite alternate;
+}
+
+@keyframes anim-kenburns {
+    from {
+        scale: 1;
+    }
+    to {
+        scale: 1.09;
+    }
+}
+
+
+/* efek paralaks: <img data-parallax="0.15"> (dikendalikan oleh JS) */
+
+[data-parallax] {
+    transform: translate3d(0, var(--anim-py, 0px), 0);
+}
+
+[data-parallax].anim-parallax-active {
+    will-change: transform;
+}
+
+
+/* --------------------------------------------------------------------------
+   7. HORMATI PENGGUNA YANG MEMATIKAN ANIMASI DI PERANGKATNYA
+   -------------------------------------------------------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+    :where(button, a[class*="btn"], input[type="submit"], [role="button"], .about-stat-card, .about-vision-card, .facility-card, .souvenir-card, .ticket-card-light, .ticket-card-dark, .day-type-card, .payment-card, .payment-summary-card, .feedback-card, .location-card) {
+        transition: none;
+    }
+
+    :where(button, a[class*="btn"], input[type="submit"], [role="button"], .about-stat-card, .about-vision-card, .facility-card, .souvenir-card, .ticket-card-light, .ticket-card-dark, .day-type-card, .payment-card, .payment-summary-card, .feedback-card, .location-card):active,
+    :where(.about-stat-card, .about-vision-card, .facility-card, .souvenir-card, .ticket-card-light, .ticket-card-dark, .day-type-card, .payment-card, .payment-summary-card, .feedback-card, .location-card):hover {
+        translate: none;
+        scale: none;
+        transform: none;
+    }
+
+    .souvenir-card:hover {
+        translate: none;
+    }
+
+    .souvenir-card:hover .souvenir-card-img {
+        transform: none;
+    }
+
+    .anim-ripple {
+        display: none;
+        animation: none;
+    }
+
+    .anim-float,
+    .anim-float-slow,
+    .anim-sway,
+    .anim-kenburns {
+        animation: none;
+    }
+    [data-parallax] {
+        transform: none;
+        will-change: auto;
+    }
+    .anim-progress {
+        display: none;
+    }
+}

@@ -13,6 +13,7 @@
 
     <!-- Vanilla CSS Eksternal Gabungan -->
     <link rel="stylesheet" href="{{ asset('css/style.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/animasi.css') }}">
 </head>
 <body>
     @include('layouts.navbar')
@@ -224,6 +225,8 @@
                                 <img
                                     src="{{ asset('images/qris-provit.webp') }}"
                                     alt="QRIS Provit Tiket Kedai (NMID ID2025424448517)"
+                                    width="864"
+                                    height="1152"
                                     style="display: block; max-width: 240px; width: 100%; height: auto; border-radius: 10px; border: 1px solid #e5dec9;"
                                 >
                             </div>
@@ -353,5 +356,6 @@
             });
         })();
     </script>
+    <script src="{{ asset('js/animasi.js') }}"></script>
 </body>
 </html>

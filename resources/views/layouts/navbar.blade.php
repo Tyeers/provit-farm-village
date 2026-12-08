@@ -1,5 +1,8 @@
 <!DOCTYPE html>
 <html lang="id">
+    @php
+        $homeAnchor = request()->routeIs('home') ? '#' : route('home') . '#';
+    @endphp
     <head>
         <meta charset="UTF-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -12,7 +15,7 @@
         <div class="announcement-bar">
             <div class="announcement-bar__inner">
             <span>Promo Liburan Akhir Tahun · Tiket grup sekolah &amp; komunitas dapat harga spesial</span>
-            <a href="#promo" class="announcement-bar__link">
+            <a href="{{ $homeAnchor }}tiket" class="announcement-bar__link">
                 <span>Lihat promo</span>
                 <span aria-hidden="true">&rarr;</span>
             </a>
@@ -33,16 +36,16 @@
 
             <!-- Desktop Links -->
             <ul class="navbar__menu">
-                <li><a href="#beranda" class="navbar__link navbar__link--active">Beranda</a></li>
-                <li><a href="#tentang" class="navbar__link">Tentang</a></li>
-                <li><a href="#wahana" class="navbar__link">Wahana</a></li>
-                <li><a href="#tiket" class="navbar__link">Tiket</a></li>
-                <li><a href="#lokasi" class="navbar__link">Lokasi</a></li>
+                <li><a href="{{ $homeAnchor }}beranda" class="navbar__link navbar__link--active">Beranda</a></li>
+                <li><a href="{{ $homeAnchor }}tentang-kami" class="navbar__link">Tentang</a></li>
+                <li><a href="{{ $homeAnchor }}wahana" class="navbar__link">Wahana</a></li>
+                <li><a href="{{ $homeAnchor }}tiket" class="navbar__link">Tiket</a></li>
+                <li><a href="{{ $homeAnchor }}lokasi" class="navbar__link">Lokasi</a></li>
             </ul>
 
             <!-- CTA & Mobile Toggle -->
             <div class="navbar__actions">
-                <a href="#beli-tiket" class="btn-pill-primary">Beli Tiket</a>
+                <a href="{{ $homeAnchor }}tiket" class="btn-pill-primary">Beli Tiket</a>
 
                 <button
                 id="mobile-menu-btn"
@@ -65,11 +68,11 @@
             <!-- Mobile Drawer -->
             <div id="mobile-menu" class="navbar__drawer">
             <ul class="navbar__drawer-list">
-                <li><a href="#beranda" class="navbar__drawer-link navbar__drawer-link--active">Beranda</a></li>
-                <li><a href="#tentang" class="navbar__drawer-link">Tentang</a></li>
-                <li><a href="#wahana" class="navbar__drawer-link">Wahana</a></li>
-                <li><a href="#tiket" class="navbar__drawer-link">Tiket</a></li>
-                <li><a href="#lokasi" class="navbar__drawer-link">Lokasi</a></li>
+                <li><a href="{{ $homeAnchor }}beranda" class="navbar__drawer-link navbar__drawer-link--active">Beranda</a></li>
+                <li><a href="{{ $homeAnchor }}tentang-kami" class="navbar__drawer-link">Tentang</a></li>
+                <li><a href="{{ $homeAnchor }}wahana" class="navbar__drawer-link">Wahana</a></li>
+                <li><a href="{{ $homeAnchor }}tiket" class="navbar__drawer-link">Tiket</a></li>
+                <li><a href="{{ $homeAnchor }}lokasi" class="navbar__drawer-link">Lokasi</a></li>
             </ul>
             </div>
         </nav>

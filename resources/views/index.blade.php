@@ -13,6 +13,7 @@
 
     <!-- Vanilla CSS Eksternal Gabungan -->
     <link rel="stylesheet" href="{{ asset('css/style.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/animasi.css') }}">
 </head>
 <body>
     @include('layouts.navbar')
@@ -75,7 +76,7 @@
         ];
     @endphp
 
-    <section class="hero-top-section" aria-label="Beranda Provit Farm Village">
+    <section id="beranda" class="hero-top-section" aria-label="Beranda Provit Farm Village">
     {{-- 1. Hero Utama --}}
         <div class="pfv-hero" style="--hero-bg: url('{{ asset('images/hero-provit.png') }}');">
             <div class="pfv-hero__overlay"></div>
@@ -92,7 +93,7 @@
                 </p>
 
                 <div class="pfv-hero__actions">
-                    <a href="#pemesanan-tiket" class="pfv-btn pfv-btn--terracotta">Beli Tiket Online</a>
+                    <a href="#tiket" class="pfv-btn pfv-btn--terracotta">Beli Tiket Online</a>
                     <a href="#wahana" class="pfv-btn pfv-btn--ghost">Lihat Wahana</a>
                 </div>
 
@@ -122,7 +123,14 @@
 
         {{-- 2. Banner Rombongan & Info/Promo --}}
         <div class="pfv-group-banner-wrap">
-            <div class="pfv-group-banner" id="pfv-group-carousel">
+            <div
+                class="pfv-group-banner"
+                id="pfv-group-carousel"
+                role="region"
+                aria-roledescription="carousel"
+                aria-label="Galeri foto Provit Farm Village"
+                tabindex="0"
+            >
                 <div class="pfv-group-banner__left">
                     <span class="pfv-group-banner__pill">PAKET ROMBONGAN</span>
 
@@ -136,23 +144,58 @@
 
                     <div class="pfv-group-banner__actions">
                         <a href="#reservasi-rombongan" class="pfv-btn pfv-btn--light">Ajukan Reservasi Rombongan</a>
-                        <a href="#informasi-promosi" class="pfv-btn pfv-btn--outline-light">Lihat Info &amp; Promo</a>
+                        <a href="#tiket" class="pfv-btn pfv-btn--outline-light">Lihat Info &amp; Promo</a>
                     </div>
                 </div>
 
-                <div class="pfv-group-banner__right">
+                <div class="pfv-group-banner__right" data-anim="none">
                     <img
                         src="{{ asset('images/rombongan-domba.png') }}"
                         alt="Kunjungan edukasi rombongan di Provit Farm Village"
-                        class="pfv-group-banner__img"
+                        class="pfv-group-banner__img is-active"
+                        width="680"
+                        height="510"
+                        decoding="async"
+                        fetchpriority="high"
                     />
+                    <img
+                        src="{{ asset('images/rombongan-domba.png') }}"
+                        alt=""
+                        class="pfv-group-banner__img"
+                        width="680"
+                        height="510"
+                        decoding="async"
+                        aria-hidden="true"
+                    />
+                    <button
+                        type="button"
+                        class="pfv-carousel-arrow pfv-carousel-arrow--previous"
+                        data-direction="previous"
+                        aria-label="Slide sebelumnya"
+                        aria-controls="pfv-group-carousel"
+                    >
+                        <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24">
+                            <path d="m14 18-6-6 6-6"></path>
+                        </svg>
+                    </button>
+                    <button
+                        type="button"
+                        class="pfv-carousel-arrow pfv-carousel-arrow--next"
+                        data-direction="next"
+                        aria-label="Slide berikutnya"
+                        aria-controls="pfv-group-carousel"
+                    >
+                        <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24">
+                            <path d="m10 18 6-6-6-6"></path>
+                        </svg>
+                    </button>
                 </div>
             </div>
 
             <div class="pfv-carousel-dots" aria-label="Indikator banner">
-                <button type="button" class="pfv-carousel-dot is-active" data-slide="0" aria-label="Slide 1"></button>
-                <button type="button" class="pfv-carousel-dot" data-slide="1" aria-label="Slide 2"></button>
-                <button type="button" class="pfv-carousel-dot" data-slide="2" aria-label="Slide 3"></button>
+                <button type="button" class="pfv-carousel-dot is-active" data-slide="0" aria-label="Slide 1" aria-pressed="true"></button>
+                <button type="button" class="pfv-carousel-dot" data-slide="1" aria-label="Slide 2" aria-pressed="false"></button>
+                <button type="button" class="pfv-carousel-dot" data-slide="2" aria-label="Slide 3" aria-pressed="false"></button>
             </div>
         </div>
     </section>
@@ -685,6 +728,73 @@
         </div>
     </section>
 
+    @php
+        $locationAddress = 'Penariban, Ciberem, Sumbang, Kabupaten Banyumas, Jawa Tengah 53183';
+        $locationQuery = 'Provit Farm Village, ' . $locationAddress;
+        $mapSearchUrl = 'https://www.google.com/maps/search/?api=1&query=' . urlencode($locationQuery);
+        $mapEmbedUrl = 'https://maps.google.com/maps?q=' . urlencode($locationQuery) . '&z=15&output=embed';
+    @endphp
+
+    <section id="lokasi" class="location-section" aria-labelledby="location-heading">
+        <div class="location-container">
+            <div class="location-card">
+                <span class="location-eyebrow">LOKASI &amp; KONTAK</span>
+                <h2 id="location-heading" class="location-heading">Kunjungi kami di Sumbang, Banyumas</h2>
+
+                <dl class="location-details">
+                    <div class="location-detail">
+                        <dt>Alamat</dt>
+                        <dd>{{ $locationAddress }}</dd>
+                    </div>
+                    <div class="location-detail">
+                        <dt>Jam buka</dt>
+                        <dd>Setiap hari, 08.00 &ndash; 17.00 WIB</dd>
+                    </div>
+                    <div class="location-detail">
+                        <dt>WhatsApp</dt>
+                        <dd><a href="https://wa.me/6285189992121">+62 851-8999-2121</a></dd>
+                    </div>
+                    <div class="location-detail">
+                        <dt>Instagram &amp; TikTok</dt>
+                        <dd>
+                            <a href="https://instagram.com/provitland" target="_blank" rel="noopener noreferrer">@provitland</a>
+                            <span aria-hidden="true">&middot;</span>
+                            <a href="https://tiktok.com/@provitland" target="_blank" rel="noopener noreferrer">@provitland</a>
+                        </dd>
+                    </div>
+                </dl>
+
+                <div class="location-actions">
+                    <a class="location-button location-button--primary" href="{{ $mapSearchUrl }}" target="_blank" rel="noopener noreferrer">
+                        Buka di Google Maps
+                    </a>
+                    <a class="location-button location-button--outline" href="https://wa.me/6285189992121" target="_blank" rel="noopener noreferrer">
+                        Chat WhatsApp
+                    </a>
+                </div>
+            </div>
+
+            <figure class="location-photo">
+                <img
+                    src="{{ asset('images/wahana-spot-foto.jpg') }}"
+                    alt="Area foto warna-warni di Provit Farm Village"
+                    loading="lazy"
+                >
+            </figure>
+
+            <div class="location-map">
+                <iframe
+                    src="{{ $mapEmbedUrl }}"
+                    title="Peta lokasi Provit Farm Village"
+                    loading="lazy"
+                    referrerpolicy="no-referrer-when-downgrade"
+                    allowfullscreen
+                ></iframe>
+                <span class="location-map__label" aria-hidden="true">Provit Farm Village</span>
+            </div>
+        </div>
+    </section>
+
 @include('layouts.footer')
 
 <script>
@@ -786,49 +896,248 @@
                 pill: 'PAKET ROMBONGAN',
                 title: 'Rombongan sekolah & komunitas? Nikmati harga grup spesial.',
                 desc: 'Paket kunjungan edukasi: show pemerahan susu kambing, tur mini zoo, dan area bermain untuk satu rombongan.',
-                img: "{{ asset('images/rombongan-domba.jpg') }}",
+                img: "{{ asset('images/rombongan-domba.png') }}",
                 alt: 'Kunjungan edukasi rombongan di Provit Farm Village',
+                width: 680,
+                height: 510,
             },
             {
-                pill: 'INFO & PROMO',
-                title: 'Promo liburan keluarga & show pemerahan susu kambing segar.',
-                desc: 'Nikmati pengalaman memberi pakan satwa jinak, edukasi peternakan, dan promo menarik untuk keluarga.',
-                img: "{{ asset('images/rombongan-domba.jpg') }}",
-                alt: 'Promo dan aktivitas keluarga di Provit Farm Village',
+                pill: 'MINI ZOO',
+                title: 'Bertemu marmut lucu di area satwa.',
+                desc: 'Ajak si kecil mengenal satwa lebih dekat dan menikmati momen memberi pakan bersama.',
+                img: "{{ asset('images/feeding-marmut.jpg') }}",
+                alt: 'Marmut sedang makan di area satwa Provit Farm Village',
+                width: 1280,
+                height: 960,
             },
             {
-                pill: 'KUNJUNGAN EDUKASI',
-                title: 'Belajar langsung bersama tim peternakan di kaki Gunung Slamet.',
-                desc: 'Cocok untuk studi lapangan siswa, komunitas hobi, maupun wisata keluarga akhir pekan.',
-                img: "{{ asset('images/rombongan-domba.jpg') }}",
-                alt: 'Kunjungan edukasi di Provit Farm Village',
+                pill: 'FEEDING IKAN',
+                title: 'Serunya memberi makan ikan di kolam.',
+                desc: 'Nikmati suasana teduh sambil berinteraksi langsung dengan ikan di area feeding.',
+                img: "{{ asset('images/feeding-ikan.jpg') }}",
+                alt: 'Kolam ikan dan area feeding ikan di Provit Farm Village',
+                width: 1280,
+                height: 960,
             },
         ];
 
-        const dots = document.querySelectorAll('.pfv-carousel-dot');
-        const pillEl = document.querySelector('.pfv-group-banner__pill');
-        const titleEl = document.querySelector('.pfv-group-banner__title');
-        const descEl = document.querySelector('.pfv-group-banner__desc');
-        const imgEl = document.querySelector('.pfv-group-banner__img');
+        const carousel = document.getElementById('pfv-group-carousel');
+        if (!carousel) return;
+
+        const controls = carousel.parentElement;
+        const dots = controls.querySelectorAll('.pfv-carousel-dot');
+        const arrows = carousel.querySelectorAll('.pfv-carousel-arrow');
+        const imageLayers = Array.from(carousel.querySelectorAll('.pfv-group-banner__img'));
+        const imagePanel = carousel.querySelector('.pfv-group-banner__right');
+        const pillEl = carousel.querySelector('.pfv-group-banner__pill');
+        const titleEl = carousel.querySelector('.pfv-group-banner__title');
+        const descEl = carousel.querySelector('.pfv-group-banner__desc');
+        const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+        const preloadCache = new Map();
+        const AUTOPLAY_DELAY = 5500;
+        const COPY_FADE_DELAY = 200;
+        const IMAGE_FADE_DURATION = 1000;
+        let activeSlide = 0;
+        let activeImage = imageLayers.find((image) => image.classList.contains('is-active'));
+        let autoplayTimer;
+        let transitionTimer;
+        let copyTimer;
+        let requestId = 0;
+        let hovered = false;
+        let touchStart = null;
+
+        if (imageLayers.length !== 2 || !activeImage || !imagePanel) {
+            console.error('Carousel Provit Farm Village membutuhkan dua lapisan gambar.');
+            return;
+        }
+
+        function preloadImage(item) {
+            if (preloadCache.has(item.img)) return preloadCache.get(item.img);
+
+            const promise = new Promise((resolve, reject) => {
+                const image = new Image();
+                let settled = false;
+                image.decoding = 'async';
+                const finish = (error) => {
+                    if (settled) return;
+                    settled = true;
+                    if (error) {
+                        reject(error);
+                    } else if (typeof image.decode === 'function') {
+                        image.decode().then(() => resolve(image), reject);
+                    } else {
+                        resolve(image);
+                    }
+                };
+                image.onload = () => finish();
+                image.onerror = () => finish(new Error(`Gagal memuat foto carousel: ${item.img}`));
+                image.src = item.img;
+
+                if (image.complete) {
+                    if (image.naturalWidth > 0) {
+                        finish();
+                    } else {
+                        finish(new Error(`Gagal memuat foto carousel: ${item.img}`));
+                    }
+                }
+            });
+
+            preloadCache.set(item.img, promise);
+            promise.then(undefined, () => preloadCache.delete(item.img));
+            return promise;
+        }
+
+        function isAutoplayPaused() {
+            return reducedMotion.matches || hovered || document.hidden || controls.contains(document.activeElement);
+        }
+
+        function scheduleAutoplay() {
+            window.clearTimeout(autoplayTimer);
+            if (isAutoplayPaused()) return;
+
+            autoplayTimer = window.setTimeout(() => {
+                showSlide((activeSlide + 1) % slides.length, true);
+            }, AUTOPLAY_DELAY);
+        }
+
+        function showSlide(index, automatic = false) {
+            const item = slides[index];
+            if (!item) return;
+
+            const currentRequest = ++requestId;
+            window.clearTimeout(autoplayTimer);
+            if (automatic && isAutoplayPaused()) return;
+            if (index === activeSlide) {
+                scheduleAutoplay();
+                return;
+            }
+
+            preloadImage(item).then(() => {
+                if (currentRequest !== requestId || (automatic && isAutoplayPaused())) return;
+
+                const incomingImage = imageLayers.find((image) => image !== activeImage);
+                const outgoingImage = activeImage;
+                incomingImage.src = item.img;
+                incomingImage.width = item.width;
+                incomingImage.height = item.height;
+                incomingImage.alt = item.alt;
+                incomingImage.setAttribute('aria-hidden', 'false');
+                outgoingImage.alt = '';
+                outgoingImage.setAttribute('aria-hidden', 'true');
+
+                carousel.classList.add('is-transitioning', 'is-copy-changing');
+                incomingImage.classList.add('is-active');
+                outgoingImage.classList.remove('is-active');
+                activeImage = incomingImage;
+                activeSlide = index;
+
+                window.clearTimeout(transitionTimer);
+                window.clearTimeout(copyTimer);
+                if (pillEl) pillEl.textContent = item.pill;
+                if (titleEl) titleEl.textContent = item.title;
+                if (descEl) descEl.textContent = item.desc;
+                dots.forEach((dot, dotIndex) => {
+                    const isActive = dotIndex === index;
+                    dot.classList.toggle('is-active', isActive);
+                    dot.setAttribute('aria-pressed', String(isActive));
+                });
+
+                copyTimer = window.setTimeout(() => {
+                    carousel.classList.remove('is-copy-changing');
+                }, reducedMotion.matches ? 0 : COPY_FADE_DELAY);
+
+                transitionTimer = window.setTimeout(() => {
+                    carousel.classList.remove('is-transitioning');
+                    scheduleAutoplay();
+                }, reducedMotion.matches ? 0 : IMAGE_FADE_DURATION);
+
+                preloadImage(slides[(index + 1) % slides.length]).catch((error) => {
+                    console.error(error);
+                });
+            }).catch((error) => {
+                if (currentRequest === requestId) {
+                    console.error(error);
+                    scheduleAutoplay();
+                }
+            });
+        }
 
         dots.forEach((dot) => {
             dot.addEventListener('click', () => {
                 const idx = Number(dot.dataset.slide || 0);
-                const item = slides[idx];
-                if (!item) return;
-
-                if (pillEl) pillEl.textContent = item.pill;
-                if (titleEl) titleEl.textContent = item.title;
-                if (descEl) descEl.textContent = item.desc;
-                if (imgEl) {
-                    imgEl.src = item.img;
-                    imgEl.alt = item.alt;
-                }
-
-                dots.forEach((d) => d.classList.toggle('is-active', d === dot));
+                showSlide(idx);
             });
         });
+
+        arrows.forEach((arrow) => {
+            arrow.addEventListener('click', () => {
+                const direction = arrow.dataset.direction;
+                const step = direction === 'next' ? 1 : -1;
+                showSlide((activeSlide + step + slides.length) % slides.length);
+            });
+        });
+
+        controls.addEventListener('keydown', (event) => {
+            if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+
+            event.preventDefault();
+            const step = event.key === 'ArrowRight' ? 1 : -1;
+            showSlide((activeSlide + step + slides.length) % slides.length);
+        });
+
+        imagePanel.addEventListener('pointerdown', (event) => {
+            if (event.pointerType === 'mouse' || event.target.closest('button')) return;
+            touchStart = { x: event.clientX, y: event.clientY, id: event.pointerId };
+            if (imagePanel.setPointerCapture) imagePanel.setPointerCapture(event.pointerId);
+        });
+
+        imagePanel.addEventListener('pointerup', (event) => {
+            if (!touchStart || touchStart.id !== event.pointerId) return;
+
+            const deltaX = event.clientX - touchStart.x;
+            const deltaY = event.clientY - touchStart.y;
+            touchStart = null;
+            if (Math.abs(deltaX) < 48 || Math.abs(deltaX) <= Math.abs(deltaY)) return;
+
+            const step = deltaX < 0 ? 1 : -1;
+            showSlide((activeSlide + step + slides.length) % slides.length);
+        });
+
+        imagePanel.addEventListener('pointercancel', () => {
+            touchStart = null;
+        });
+
+        controls.addEventListener('mouseenter', () => {
+            hovered = true;
+            window.clearTimeout(autoplayTimer);
+        });
+
+        controls.addEventListener('mouseleave', () => {
+            hovered = false;
+            scheduleAutoplay();
+        });
+
+        controls.addEventListener('focusin', () => {
+            window.clearTimeout(autoplayTimer);
+        });
+
+        controls.addEventListener('focusout', (event) => {
+            if (!controls.contains(event.relatedTarget)) scheduleAutoplay();
+        });
+
+        document.addEventListener('visibilitychange', scheduleAutoplay);
+        if (reducedMotion.addEventListener) {
+            reducedMotion.addEventListener('change', scheduleAutoplay);
+        } else if (reducedMotion.addListener) {
+            reducedMotion.addListener(scheduleAutoplay);
+        }
+
+        preloadImage(slides[1]).catch((error) => {
+            console.error(error);
+        });
+        scheduleAutoplay();
     });
 </script>
+<script src="{{ asset('js/animasi.js') }}"></script>
 </body>
 </html>
