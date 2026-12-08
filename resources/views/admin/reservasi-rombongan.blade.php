@@ -49,23 +49,29 @@
                 </div>
             </header>
 
+            @if (session('success'))
+                <div class="admin-alert admin-alert--success" role="status" style="margin-bottom: 16px; padding: 12px 16px; border-radius: 10px; background: #e7f3ea; color: #1f4d2b;">
+                    {{ session('success') }}
+                </div>
+            @endif
+
             <!-- 3 KPI Cards -->
             <section class="kpi-grid kpi-grid--3" aria-label="Ringkasan Reservasi Rombongan">
                 <article class="kpi-card">
                     <p class="kpi-card__label">Reservasi baru</p>
-                    <p class="kpi-card__value">3</p>
+                    <p class="kpi-card__value">{{ $newCount }}</p>
                     <p class="kpi-card__meta">Menunggu konfirmasi</p>
                 </article>
 
                 <article class="kpi-card">
                     <p class="kpi-card__label">Dikonfirmasi</p>
-                    <p class="kpi-card__value">6</p>
+                    <p class="kpi-card__value">{{ $confirmedCount }}</p>
                 </article>
 
                 <article class="kpi-card">
                     <p class="kpi-card__label">Total peserta bulan ini</p>
-                    <p class="kpi-card__value">310</p>
-                    <p class="kpi-card__meta">Contoh data</p>
+                    <p class="kpi-card__value">{{ number_format($monthlyParticipants, 0, ',', '.') }}</p>
+                    <p class="kpi-card__meta">Rombongan terkonfirmasi</p>
                 </article>
             </section>
 
@@ -73,11 +79,13 @@
             <div class="page-toolbar">
                 <div class="filter-tabs" role="tablist" aria-label="Filter status reservasi">
                     <button type="button" class="filter-tab filter-tab--active" data-filter="all">Semua</button>
-                    <button type="button" class="filter-tab" data-filter="new">Baru</button>
-                    <button type="button" class="filter-tab" data-filter="confirmed">Dikonfirmasi</button>
-                    <button type="button" class="filter-tab" data-filter="rejected">Ditolak</button>
+                    <button type="button" class="filter-tab" data-filter="baru">Baru</button>
+                    <button type="button" class="filter-tab" data-filter="dikonfirmasi">Dikonfirmasi</button>
+                    <button type="button" class="filter-tab" data-filter="ditolak">Ditolak</button>
                 </div>
             </div>
+
+            @php $firstReservation = $reservations->first(); @endphp
 
             <!-- Workspace: Tabel Reservasi & Detail Reservasi -->
             <section class="ticket-workspace">
@@ -96,75 +104,40 @@
                                 </tr>
                             </thead>
                             <tbody>
-                                <tr
-                                    class="is-selected"
-                                    data-id="1"
-                                    data-status="new"
-                                    data-institution="SD Negeri 1 Purwokerto"
-                                    data-type="Sekolah"
-                                    data-date="18 Des 2026"
-                                    data-participants="40 orang"
-                                    data-pic="Bu Rina"
-                                    data-whatsapp="+62 8xx-xxxx-xxxx"
-                                    data-note=""
-                                >
-                                    <td>SD Negeri 1 Purwokerto</td>
-                                    <td>Sekolah</td>
-                                    <td>18 Des</td>
-                                    <td>40</td>
-                                    <td><span class="status-badge status-badge--pending">Baru</span></td>
-                                </tr>
-                                <tr
-                                    data-id="2"
-                                    data-status="confirmed"
-                                    data-institution="Komunitas Bunda Ceria"
-                                    data-type="Komunitas"
-                                    data-date="20 Des 2026"
-                                    data-participants="25 orang"
-                                    data-pic="Mbak Ratna"
-                                    data-whatsapp="+62 8xx-xxxx-xxxx"
-                                    data-note="Paket edukasi + susu segar"
-                                >
-                                    <td>Komunitas Bunda Ceria</td>
-                                    <td>Komunitas</td>
-                                    <td>20 Des</td>
-                                    <td>25</td>
-                                    <td><span class="status-badge status-badge--verified">Dikonfirmasi</span></td>
-                                </tr>
-                                <tr
-                                    data-id="3"
-                                    data-status="new"
-                                    data-institution="Keluarga Besar H. Ahmad"
-                                    data-type="Keluarga"
-                                    data-date="27 Des 2026"
-                                    data-participants="30 orang"
-                                    data-pic="Pak Ahmad"
-                                    data-whatsapp="+62 8xx-xxxx-xxxx"
-                                    data-note=""
-                                >
-                                    <td>Keluarga Besar H. Ahmad</td>
-                                    <td>Keluarga</td>
-                                    <td>27 Des</td>
-                                    <td>30</td>
-                                    <td><span class="status-badge status-badge--pending">Baru</span></td>
-                                </tr>
-                                <tr
-                                    data-id="4"
-                                    data-status="confirmed"
-                                    data-institution="TK Pertiwi Sumbang"
-                                    data-type="Sekolah"
-                                    data-date="03 Jan 2027"
-                                    data-participants="55 orang"
-                                    data-pic="Bu Sri"
-                                    data-whatsapp="+62 8xx-xxxx-xxxx"
-                                    data-note="Jadwal show pagi pukul 09.00"
-                                >
-                                    <td>TK Pertiwi Sumbang</td>
-                                    <td>Sekolah</td>
-                                    <td>03 Jan</td>
-                                    <td>55</td>
-                                    <td><span class="status-badge status-badge--verified">Dikonfirmasi</span></td>
-                                </tr>
+                                @forelse ($reservations as $reservation)
+                                    @php
+                                        $badgeClass = match ($reservation->status) {
+                                            'dikonfirmasi' => 'status-badge--verified',
+                                            'ditolak' => 'status-badge--rejected',
+                                            default => 'status-badge--pending',
+                                        };
+                                        $statusLabel = ucfirst($reservation->status);
+                                    @endphp
+                                    <tr
+                                        class="{{ $loop->first ? 'is-selected' : '' }}"
+                                        data-id="{{ $reservation->id }}"
+                                        data-status="{{ $reservation->status }}"
+                                        data-institution="{{ $reservation->institution_name }}"
+                                        data-type="{{ $reservation->group_type }}"
+                                        data-date="{{ $reservation->visit_date->translatedFormat('d M Y') }}"
+                                        data-participants="{{ $reservation->participant_count }} orang"
+                                        data-pic="{{ $reservation->pic_name }}"
+                                        data-whatsapp="{{ $reservation->whatsapp }}"
+                                        data-note="{{ $reservation->admin_notes ?? '' }}"
+                                    >
+                                        <td>{{ $reservation->institution_name }}</td>
+                                        <td>{{ $reservation->group_type }}</td>
+                                        <td>{{ $reservation->visit_date->translatedFormat('d M') }}</td>
+                                        <td>{{ $reservation->participant_count }}</td>
+                                        <td><span class="status-badge {{ $badgeClass }}">{{ $statusLabel }}</span></td>
+                                    </tr>
+                                @empty
+                                    <tr>
+                                        <td colspan="5" style="text-align: center; padding: 24px;">
+                                            Belum ada pengajuan reservasi rombongan.
+                                        </td>
+                                    </tr>
+                                @endforelse
                             </tbody>
                         </table>
                     </div>
@@ -173,33 +146,59 @@
                 <aside class="panel-card" aria-label="Detail Reservasi">
                     <div class="verify-card__header">
                         <h2 class="verify-card__title">Detail Reservasi</h2>
-                        <span id="detail-institution" class="verify-card__chip">SD Negeri 1 Purwokerto</span>
+                        <span id="detail-institution" class="verify-card__chip">
+                            {{ $firstReservation?->institution_name ?? '-' }}
+                        </span>
                     </div>
 
                     <div class="verify-details">
                         <div class="verify-row">
                             <span class="verify-row__label">Jenis</span>
-                            <span id="detail-type" class="verify-row__value">Sekolah</span>
+                            <span id="detail-type" class="verify-row__value">{{ $firstReservation?->group_type ?? '-' }}</span>
                         </div>
                         <div class="verify-row">
                             <span class="verify-row__label">Tanggal</span>
-                            <span id="detail-date" class="verify-row__value">18 Des 2026</span>
+                            <span id="detail-date" class="verify-row__value">
+                                {{ $firstReservation ? $firstReservation->visit_date->translatedFormat('d M Y') : '-' }}
+                            </span>
                         </div>
                         <div class="verify-row">
                             <span class="verify-row__label">Peserta</span>
-                            <span id="detail-participants" class="verify-row__value">40 orang</span>
+                            <span id="detail-participants" class="verify-row__value">
+                                {{ $firstReservation ? $firstReservation->participant_count . ' orang' : '-' }}
+                            </span>
                         </div>
                         <div class="verify-row">
                             <span class="verify-row__label">Penanggung jawab</span>
-                            <span id="detail-pic" class="verify-row__value">Bu Rina</span>
+                            <span id="detail-pic" class="verify-row__value">{{ $firstReservation?->pic_name ?? '-' }}</span>
                         </div>
                         <div class="verify-row">
                             <span class="verify-row__label">WhatsApp</span>
-                            <span id="detail-whatsapp" class="verify-row__value">+62 8xx-xxxx-xxxx</span>
+                            <span id="detail-whatsapp" class="verify-row__value">{{ $firstReservation?->whatsapp ?? '-' }}</span>
                         </div>
                     </div>
 
-                    <form id="reservation-action-form" method="POST" action="{{ url('/admin/reservasi-rombongan/1/konfirmasi') }}">
+                @php
+                    $formatWa = function (?string $raw): string {
+                        $digits = preg_replace('/[^0-9]/', '', (string) $raw);
+                        if ($digits === '') {
+                            return '';
+                        }
+                        if (str_starts_with($digits, '0')) {
+                            return '62' . substr($digits, 1);
+                        }
+                        return $digits;
+                    };
+
+                    $initialWa = $firstReservation ? $formatWa($firstReservation->whatsapp) : '';
+                @endphp
+
+                @if ($firstReservation)
+                    <form
+                        id="reservation-action-form"
+                        method="POST"
+                        action="{{ route('admin.group-reservations.update', $firstReservation->id) }}"
+                    >
                         @csrf
                         @method('PATCH')
 
@@ -210,7 +209,7 @@
                                 name="admin_note"
                                 class="detail-field__textarea"
                                 placeholder="Harga grup, jadwal show, dll."
-                            ></textarea>
+                            >{{ $firstReservation->admin_notes }}</textarea>
                         </div>
 
                         <div class="verify-actions">
@@ -227,12 +226,21 @@
                                 name="action"
                                 value="reject"
                                 class="btn-reject"
-                                formaction="{{ url('/admin/reservasi-rombongan/1/tolak') }}"
                             >
                                 Tolak
                             </button>
+                            <a
+                                id="btn-wa-pic"
+                                href="{{ $initialWa ? 'https://wa.me/' . $initialWa : '#' }}"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                class="btn-wa-pic"
+                            >
+                                WA PIC
+                            </a>
                         </div>
                     </form>
+                @endif
                 </aside>
             </section>
         </main>
@@ -242,6 +250,7 @@
         const sidebarBtn = document.getElementById('admin-menu-btn');
         const sidebar = document.getElementById('admin-sidebar');
         const backdrop = document.getElementById('sidebar-backdrop');
+        const waLinkBtn = document.getElementById('btn-wa-pic');
 
         function toggleSidebar(forceState) {
             const shouldOpen = typeof forceState === 'boolean'
@@ -259,7 +268,7 @@
         }
 
         const tabs = document.querySelectorAll('.filter-tab');
-        const rows = document.querySelectorAll('#reservations-table tbody tr');
+        const rows = document.querySelectorAll('#reservations-table tbody tr[data-id]');
         const searchInput = document.getElementById('reservation-search');
         let activeFilter = 'all';
 
@@ -293,7 +302,7 @@
         const detailWhatsapp = document.getElementById('detail-whatsapp');
         const adminNote = document.getElementById('admin-note');
         const actionForm = document.getElementById('reservation-action-form');
-        const rejectBtn = actionForm.querySelector('button[value="reject"]');
+        const baseUpdateUrl = "{{ url('/admin/reservasi-rombongan') }}";
 
         rows.forEach((row) => {
             row.addEventListener('click', () => {
@@ -301,18 +310,87 @@
                 row.classList.add('is-selected');
 
                 const { id, institution, type, date, participants, pic, whatsapp, note } = row.dataset;
-                detailInstitution.textContent = institution;
-                detailType.textContent = type;
-                detailDate.textContent = date;
-                detailParticipants.textContent = participants;
-                detailPic.textContent = pic;
-                detailWhatsapp.textContent = whatsapp;
-                adminNote.value = note || '';
+                if (detailInstitution) detailInstitution.textContent = institution;
+                if (detailType) detailType.textContent = type;
+                if (detailDate) detailDate.textContent = date;
+                if (detailParticipants) detailParticipants.textContent = participants;
+                if (detailPic) detailPic.textContent = pic;
+                if (detailWhatsapp) detailWhatsapp.textContent = whatsapp;
+                if (adminNote) adminNote.value = note || '';
 
-                actionForm.action = `{{ url('/admin/reservasi-rombongan') }}/${id}/konfirmasi`;
-                rejectBtn.setAttribute('formaction', `{{ url('/admin/reservasi-rombongan') }}/${id}/tolak`);
+                if (actionForm) {
+                    actionForm.action = `${baseUpdateUrl}/${id}`;
+                }
             });
         });
+
+        const waLinkBtn = doc   ument.getElementById('btn-wa-pic');
+
+        let currentReservationMeta = {
+            institution: "{{ $firstReservation?->institution_name ?? '' }}",
+            type: "{{ $firstReservation?->group_type ?? '' }}",
+            date: "{{ $firstReservation ? $firstReservation->visit_date->translatedFormat('d M Y') : '' }}",
+            participants: "{{ $firstReservation ? $firstReservation->participant_count . ' orang' : '' }}",
+            pic: "{{ $firstReservation?->pic_name ?? '' }}",
+            whatsapp: "{{ $firstReservation?->whatsapp ?? '' }}",
+        };
+
+        function normalizeWaNumber(raw) {
+            const digits = String(raw || '').replace(/\D/g, '');
+            if (!digits) return '';
+            if (digits.startsWith('0')) {
+                return '62' + digits.slice(1);
+            }
+            return digits;
+        }
+
+        function updateWaButtonHref() {
+            if (!waLinkBtn) return;
+            const phone = normalizeWaNumber(currentReservationMeta.whatsapp);
+            if (!phone) {
+                waLinkBtn.href = '#';
+                return;
+            }
+
+            const noteText = (adminNote?.value || '').trim();
+            const lines = [
+                `Halo ${currentReservationMeta.pic || 'Kak/Bu'}, kami dari tim *Provit Farm Village* menindaklanjuti pengajuan reservasi rombongan:`,
+                `- Instansi: *${currentReservationMeta.institution}* (${currentReservationMeta.type})`,
+                `- Tanggal kunjungan: *${currentReservationMeta.date}*`,
+                `- Jumlah peserta: *${currentReservationMeta.participants}*`,
+            ];
+
+            if (noteText) {
+                lines.push(`- Catatan/Info: ${noteText}`);
+            }
+
+            const encodedText = encodeURIComponent(lines.join('\n'));
+            waLinkBtn.href = `https://wa.me/${phone}?text=${encodedText}`;
+        }
+
+        // Perbarui isi pesan WA jika admin mengubah catatan sebelum klik WA PIC
+        adminNote?.addEventListener('input', updateWaButtonHref);
+
+        // Perbarui detail + link WA saat baris tabel diklik
+        rows.forEach((row) => {
+            row.addEventListener('click', () => {
+                const { id, institution, type, date, participants, pic, whatsapp, note } = row.dataset;
+
+                currentReservationMeta = {
+                    institution: institution || '',
+                    type: type || '',
+                    date: date || '',
+                    participants: participants || '',
+                    pic: pic || '',
+                    whatsapp: whatsapp || '',
+                };
+
+                updateWaButtonHref();
+            });
+        });
+
+        // Inisialisasi saat halaman pertama kali dimuat
+        updateWaButtonHref();
     </script>
 </body>
 </html>

@@ -1286,6 +1286,26 @@ body {
     background-color: #F2ECE1;
 }
 
+.group-alert {
+    padding: 10px 14px;
+    border-radius: 10px;
+    font-size: 0.82rem;
+    line-height: 1.45;
+    margin-bottom: 14px;
+}
+
+.group-alert--success {
+    background-color: rgba(190, 242, 204, 0.16);
+    color: #d6f7df;
+    border: 1px solid rgba(190, 242, 204, 0.35);
+}
+
+.group-alert--error {
+    background-color: rgba(248, 180, 170, 0.16);
+    color: #ffd6d0;
+    border: 1px solid rgba(248, 180, 170, 0.35);
+}
+
 /* Responsive Breakpoints */
 @media (max-width: 1024px) {
     .souvenir-grid {

@@ -1,20 +1,29 @@
 <?php
 
 use App\Http\Controllers\Admin\AuthController;
+use App\Http\Controllers\Admin\FeedbackController as AdminFeedbackController;
+use App\Http\Controllers\Admin\GroupReservationController as GroupReservationAdminController;
 use App\Http\Controllers\Admin\PromotionController;
 use App\Http\Controllers\Admin\RekapPemesananController;
 use App\Http\Controllers\Admin\SouvenirController;
-use Illuminate\Support\Facades\Storage;
+use App\Http\Controllers\FeedbackController;
+use App\Http\Controllers\GroupReservationController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Storage;
 
 Route::get('/', function () {
     return view('index');
-});
+})->name('home');
 
 Route::get('/tiket/pembayaran', function () {
     return view('tiket.pembayaran');
 })->name('tickets.payment');
+
+Route::post('/kritik-saran', [FeedbackController::class, 'store'])->name('feedback.store');
+
+Route::post('/reservasi-rombongan', [GroupReservationController::class, 'store'])
+    ->name('group-reservations.store');
 
 Route::post('/tiket/pembayaran', function (Request $request) {
     $packagePrices = [
@@ -86,9 +95,10 @@ Route::prefix('admin')->name('admin.')->group(function () {
             return view('admin.pemesanan-tiket');
         })->name('pemesanan-tiket.index');
 
-        Route::get('/reservasi-rombongan', function () {
-            return view('admin.reservasi-rombongan');
-        })->name('reservasi-rombongan.index');
+        Route::get('/reservasi-rombongan', [GroupReservationAdminController::class, 'index'])
+            ->name('group-reservations.index');
+        Route::patch('/reservasi-rombongan/{groupReservation}', [GroupReservationAdminController::class, 'update'])
+            ->name('group-reservations.update');
 
         Route::get('/souvenir', [SouvenirController::class, 'index'])->name('souvenir.index');
         Route::post('/souvenir', [SouvenirController::class, 'store'])->name('souvenir.store');
@@ -102,5 +112,9 @@ Route::prefix('admin')->name('admin.')->group(function () {
 
         Route::get('/rekap-pemesanan', [RekapPemesananController::class, 'index'])->name('rekap.index');
         Route::get('/rekap-pemesanan/export-excel', [RekapPemesananController::class, 'exportExcel'])->name('rekap.export-excel');
+
+        Route::get('/kritik-saran', [AdminFeedbackController::class, 'index'])->name('feedback.index');
+        Route::patch('/kritik-saran/{feedback}/tangani', [AdminFeedbackController::class, 'markHandled'])->name('feedback.handled');
+        Route::delete('/kritik-saran/{feedback}', [AdminFeedbackController::class, 'destroy'])->name('feedback.destroy');
     });
 });

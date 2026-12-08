@@ -177,7 +177,7 @@
                 </h2>
 
                 <p class="about-desc">
-                    Provit Farm Village adalah destinasi agrowisata terpadu di Sumbang, Banyumas, yang memadukan keasrian alam dengan edukasi dan rekreasi ramah keluarga. Jelajahi dunia peternakan modern lewat edukasi pengolahan susu kambing Sapera &mdash; ras unggul silangan Etawa betina (India) dan Sanen jantan (Swiss) &mdash; dari proses pemerahan hingga mencicipi hasilnya langsung[cite: 16].
+                    Provit Farm Village adalah destinasi agrowisata terpadu di Sumbang, Banyumas, yang memadukan keasrian alam dengan edukasi dan rekreasi ramah keluarga. Jelajahi dunia peternakan modern lewat edukasi pengolahan susu kambing Sapera &mdash; ras unggul silangan Etawa betina (India) dan Sanen jantan (Swiss) &mdash; dari proses pemerahan hingga mencicipi hasilnya langsung.
                 </p>
 
                 <div class="about-stats" role="list" aria-label="Highlight Provit Farm Village">
@@ -200,7 +200,7 @@
                 <div class="about-vision-card">
                     <span class="about-vision-card__label">VISI</span>
                     <blockquote class="about-vision-card__quote">
-                        Menjadi pusat eduwisata peternakan terpadu yang memadukan rekreasi, edukasi, dan pemberdayaan masyarakat[cite: 16].
+                        Menjadi pusat eduwisata peternakan terpadu yang memadukan rekreasi, edukasi, dan pemberdayaan masyarakat.
                     </blockquote>
                 </div>
 
@@ -465,7 +465,7 @@
                 </form>
 
                 <!-- Kolom Kanan: Reservasi Rombongan -->
-                <form id="group-reservation-form" class="ticket-card-dark" method="POST" action="{{ url('/reservasi-rombongan') }}">
+                <form id="group-reservation-form" class="ticket-card-dark" method="POST" action="{{ route('group-reservations.store') }}">
                     @csrf
 
                     <div class="ticket-card__top">
@@ -476,11 +476,24 @@
                         <span class="ticket-pill-badge ticket-pill-badge--terracotta">HARGA SPESIAL</span>
                     </div>
 
-                    <input type="hidden" id="group-category" name="group_type" value="Sekolah">
+                    @if (session('group_reservation_success'))
+                        <div class="group-alert group-alert--success" role="status">
+                            {{ session('group_reservation_success') }}
+                        </div>
+                    @endif
+
+                    @if ($errors->hasAny(['institution_name', 'group_type', 'visit_date', 'participants', 'pic_name', 'whatsapp']))
+                        <div class="group-alert group-alert--error" role="alert">
+                            {{ $errors->first() }}
+                        </div>
+                    @endif
+
+                    @php $selectedGroupType = old('group_type', 'Sekolah'); @endphp
+                    <input type="hidden" id="group-category" name="group_type" value="{{ $selectedGroupType }}">
                     <div class="group-type-pills" role="group" aria-label="Jenis rombongan">
-                        <button type="button" class="group-type-pill is-active" data-group="Sekolah">Sekolah</button>
-                        <button type="button" class="group-type-pill" data-group="Komunitas">Komunitas</button>
-                        <button type="button" class="group-type-pill" data-group="Keluarga besar">Keluarga besar</button>
+                        <button type="button" class="group-type-pill {{ $selectedGroupType === 'Sekolah' ? 'is-active' : '' }}" data-group="Sekolah">Sekolah</button>
+                        <button type="button" class="group-type-pill {{ $selectedGroupType === 'Komunitas' ? 'is-active' : '' }}" data-group="Komunitas">Komunitas</button>
+                        <button type="button" class="group-type-pill {{ $selectedGroupType === 'Keluarga besar' ? 'is-active' : '' }}" data-group="Keluarga besar">Keluarga besar</button>
                     </div>
 
                     <div class="ticket-form-group">
@@ -490,6 +503,7 @@
                             id="group-institution"
                             name="institution_name"
                             class="ticket-input"
+                            value="{{ old('institution_name') }}"
                             placeholder="Contoh: SD Negeri 1 Purwokerto"
                             required
                         >
@@ -498,7 +512,15 @@
                     <div class="ticket-row-2col">
                         <div class="ticket-form-group">
                             <label for="group-date" class="ticket-field-label">Tanggal kunjungan</label>
-                            <input type="date" id="group-date" name="visit_date" class="ticket-input" required>
+                            <input
+                                type="date"
+                                id="group-date"
+                                name="visit_date"
+                                class="ticket-input"
+                                value="{{ old('visit_date') }}"
+                                min="{{ now()->toDateString() }}"
+                                required
+                            >
                         </div>
 
                         <div class="ticket-form-group">
@@ -509,10 +531,24 @@
                                 name="participants"
                                 min="10"
                                 class="ticket-input"
+                                value="{{ old('participants') }}"
                                 placeholder="Contoh: 40"
                                 required
                             >
                         </div>
+                    </div>
+
+                    <div class="ticket-form-group">
+                        <label for="group-pic" class="ticket-field-label">Nama penanggung jawab (PIC)</label>
+                        <input
+                            type="text"
+                            id="group-pic"
+                            name="pic_name"
+                            class="ticket-input"
+                            value="{{ old('pic_name') }}"
+                            placeholder="Contoh: Bu Rina"
+                            required
+                        >
                     </div>
 
                     <div class="ticket-form-group">
@@ -522,6 +558,7 @@
                             id="group-whatsapp"
                             name="whatsapp"
                             class="ticket-input"
+                            value="{{ old('whatsapp') }}"
                             placeholder="+62 8xx-xxxx-xxxx"
                             required
                         >
@@ -551,7 +588,7 @@
                 </p>
                 <div class="feedback-note">
                     <span class="feedback-note__dot" aria-hidden="true"></span>
-                    <span>Tanggapan kami kirimkan melalui nomor HP / WhatsApp yang Anda cantumkan[cite: 9].</span>
+                    <span>Tanggapan kami kirimkan melalui nomor HP / WhatsApp yang Anda cantumkan.</span>
                 </div>
             </div>
 
@@ -634,147 +671,150 @@
         </div>
     </section>
 
-    @include('layouts.footer')
+@include('layouts.footer')
 
-    <script>
-        (function () {
-            const packageButtons = document.querySelectorAll('.ticket-package-option');
-            const dayButtons = document.querySelectorAll('.day-type-card');
-            const selectedPackageInput = document.getElementById('selected-package');
-            const selectedDayInput = document.getElementById('selected-day-type');
-            const priceWeekdayDisplay = document.getElementById('price-weekday-display');
-            const priceWeekendDisplay = document.getElementById('price-weekend-display');
-            const ticketQtyInput = document.getElementById('ticket-qty');
-            const ticketQtyDisplay = document.getElementById('ticket-qty-display');
-            const ticketTotalDisplay = document.getElementById('ticket-total-display');
+<script>
+    (function () {
+        const packageButtons = document.querySelectorAll('.ticket-package-option');
+        const dayButtons = document.querySelectorAll('.day-type-card');
+        const selectedPackageInput = document.getElementById('selected-package');
+        const selectedDayInput = document.getElementById('selected-day-type');
+        const priceWeekdayDisplay = document.getElementById('price-weekday-display');
+        const priceWeekendDisplay = document.getElementById('price-weekend-display');
+        const ticketQtyInput = document.getElementById('ticket-qty');
+        const ticketQtyDisplay = document.getElementById('ticket-qty-display');
+        const ticketTotalDisplay = document.getElementById('ticket-total-display');
 
-            let currentWeekdayPrice = 20000;
-            let currentWeekendPrice = 25000;
-            let currentDay = 'weekday';
+        let currentWeekdayPrice = 20000;
+        let currentWeekendPrice = 25000;
+        let currentDay = 'weekday';
 
-            function formatRupiah(amount) {
-                return 'Rp' + Number(amount).toLocaleString('id-ID');
-            }
+        function formatRupiah(amount) {
+            return 'Rp' + Number(amount).toLocaleString('id-ID');
+        }
 
-            function updateTotal() {
-                const qty = Math.max(1, parseInt(ticketQtyInput.value, 10) || 1);
-                const unitPrice = currentDay === 'weekend' ? currentWeekendPrice : currentWeekdayPrice;
-                ticketQtyDisplay.textContent = qty;
-                ticketTotalDisplay.textContent = formatRupiah(unitPrice * qty);
-            }
+        function updateTotal() {
+            if (!ticketQtyInput) return;
+            const qty = Math.max(1, parseInt(ticketQtyInput.value, 10) || 1);
+            const unitPrice = currentDay === 'weekend' ? currentWeekendPrice : currentWeekdayPrice;
 
-            packageButtons.forEach((btn) => {
-                btn.addEventListener('click', () => {
-                    packageButtons.forEach((b) => b.classList.remove('is-selected'));
-                    btn.classList.add('is-selected');
+            if (ticketQtyDisplay) ticketQtyDisplay.textContent = qty;
+            if (ticketTotalDisplay) ticketTotalDisplay.textContent = formatRupiah(unitPrice * qty);
+        }
 
-                    currentWeekdayPrice = parseInt(btn.dataset.weekday, 10);
-                    currentWeekendPrice = parseInt(btn.dataset.weekend, 10);
-                    selectedPackageInput.value = btn.dataset.packageName;
+        packageButtons.forEach((btn) => {
+            btn.addEventListener('click', () => {
+                packageButtons.forEach((b) => b.classList.remove('is-selected'));
+                btn.classList.add('is-selected');
 
-                    priceWeekdayDisplay.textContent = formatRupiah(currentWeekdayPrice);
-                    priceWeekendDisplay.textContent = formatRupiah(currentWeekendPrice);
+                currentWeekdayPrice = parseInt(btn.dataset.weekday, 10) || 0;
+                currentWeekendPrice = parseInt(btn.dataset.weekend, 10) || 0;
+                if (selectedPackageInput) selectedPackageInput.value = btn.dataset.packageName || '';
 
-                    updateTotal();
-                });
-            });
+                if (priceWeekdayDisplay) priceWeekdayDisplay.textContent = formatRupiah(currentWeekdayPrice);
+                if (priceWeekendDisplay) priceWeekendDisplay.textContent = formatRupiah(currentWeekendPrice);
 
-            dayButtons.forEach((btn) => {
-                btn.addEventListener('click', () => {
-                    dayButtons.forEach((b) => b.classList.remove('is-active'));
-                    btn.classList.add('is-active');
-
-                    currentDay = btn.dataset.day;
-                    selectedDayInput.value = currentDay;
-                    updateTotal();
-                });
-            });
-
-            document.querySelectorAll('.counter-btn').forEach((btn) => {
-                btn.addEventListener('click', () => {
-                    const delta = parseInt(btn.dataset.delta, 10) || 0;
-                    const nextVal = Math.max(1, (parseInt(ticketQtyInput.value, 10) || 1) + delta);
-                    ticketQtyInput.value = nextVal;
-                    updateTotal();
-                });
-            });
-
-            const groupPills = document.querySelectorAll('.group-type-pill');
-            const groupCategoryInput = document.getElementById('group-category');
-
-            groupPills.forEach((pill) => {
-                pill.addEventListener('click', () => {
-                    groupPills.forEach((p) => p.classList.remove('is-active'));
-                    pill.classList.add('is-active');
-                    groupCategoryInput.value = pill.dataset.group;
-                });
-            });
-
-            updateTotal();
-        })();
-
-            document.addEventListener('DOMContentLoaded', () => {
-            const typeInput = document.getElementById('feedback-type-input');
-            const typeBtns = document.querySelectorAll('.feedback-type-btn');
-
-            typeBtns.forEach((btn) => {
-                btn.addEventListener('click', () => {
-                    const chosen = btn.dataset.type;
-                    if (typeInput) typeInput.value = chosen;
-                    typeBtns.forEach((b) => b.classList.toggle('is-active', b === btn));
-                });
-            });
-
-            document.addEventListener('DOMContentLoaded', () => {
-            const slides = [
-                {
-                    pill: 'PAKET ROMBONGAN',
-                    title: 'Rombongan sekolah & komunitas? Nikmati harga grup spesial.',
-                    desc: 'Paket kunjungan edukasi: show pemerahan susu kambing, tur mini zoo, dan area bermain untuk satu rombongan.',
-                    img: "{{ asset('images/rombongan-domba.jpg') }}",
-                    alt: 'Kunjungan edukasi rombongan di Provit Farm Village',
-                },
-                {
-                    pill: 'INFO & PROMO',
-                    title: 'Promo liburan keluarga & show pemerahan susu kambing segar.',
-                    desc: 'Nikmati pengalaman memberi pakan satwa jinak, edukasi peternakan, dan promo menarik untuk keluarga.',
-                    img: "{{ asset('images/rombongan-domba.jpg') }}",
-                    alt: 'Promo dan aktivitas keluarga di Provit Farm Village',
-                },
-                {
-                    pill: 'KUNJUNGAN EDUKASI',
-                    title: 'Belajar langsung bersama tim peternakan di kaki Gunung Slamet.',
-                    desc: 'Cocok untuk studi lapangan siswa, komunitas hobi, maupun wisata keluarga akhir pekan.',
-                    img: "{{ asset('images/rombongan-domba.jpg') }}",
-                    alt: 'Kunjungan edukasi di Provit Farm Village',
-                },
-            ];
-
-            const dots = document.querySelectorAll('.pfv-carousel-dot');
-            const pillEl = document.querySelector('.pfv-group-banner__pill');
-            const titleEl = document.querySelector('.pfv-group-banner__title');
-            const descEl = document.querySelector('.pfv-group-banner__desc');
-            const imgEl = document.querySelector('.pfv-group-banner__img');
-
-            dots.forEach((dot) => {
-                dot.addEventListener('click', () => {
-                    const idx = Number(dot.dataset.slide || 0);
-                    const item = slides[idx];
-                    if (!item) return;
-
-                    if (pillEl) pillEl.textContent = item.pill;
-                    if (titleEl) titleEl.textContent = item.title;
-                    if (descEl) descEl.textContent = item.desc;
-                    if (imgEl) {
-                        imgEl.src = item.img;
-                        imgEl.alt = item.alt;
-                    }
-
-                    dots.forEach((d) => d.classList.toggle('is-active', d === dot));
-                });
+                updateTotal();
             });
         });
+
+        dayButtons.forEach((btn) => {
+            btn.addEventListener('click', () => {
+                dayButtons.forEach((b) => b.classList.remove('is-active'));
+                btn.classList.add('is-active');
+
+                currentDay = btn.dataset.day || 'weekday';
+                if (selectedDayInput) selectedDayInput.value = currentDay;
+                updateTotal();
+            });
         });
-    </script>
+
+        document.querySelectorAll('.counter-btn').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                if (!ticketQtyInput) return;
+                const delta = parseInt(btn.dataset.delta, 10) || 0;
+                const nextVal = Math.max(1, (parseInt(ticketQtyInput.value, 10) || 1) + delta);
+                ticketQtyInput.value = nextVal;
+                updateTotal();
+            });
+        });
+
+        const groupPills = document.querySelectorAll('#group-reservation-form .group-type-pill, .group-type-pill');
+        const groupCategoryInput = document.getElementById('group-category');
+
+        groupPills.forEach((pill) => {
+            pill.addEventListener('click', () => {
+                const value = pill.dataset.group || 'Sekolah';
+                if (groupCategoryInput) groupCategoryInput.value = value;
+                groupPills.forEach((p) => p.classList.toggle('is-active', p === pill));
+            });
+        });
+
+        updateTotal();
+    })();
+
+    document.addEventListener('DOMContentLoaded', () => {
+        const typeInput = document.getElementById('feedback-type-input');
+        const typeBtns = document.querySelectorAll('.feedback-type-btn');
+
+        typeBtns.forEach((btn) => {
+            btn.addEventListener('click', () => {
+                const chosen = btn.dataset.type;
+                if (typeInput) typeInput.value = chosen;
+                typeBtns.forEach((b) => b.classList.toggle('is-active', b === btn));
+            });
+        });
+    });
+
+    document.addEventListener('DOMContentLoaded', () => {
+        const slides = [
+            {
+                pill: 'PAKET ROMBONGAN',
+                title: 'Rombongan sekolah & komunitas? Nikmati harga grup spesial.',
+                desc: 'Paket kunjungan edukasi: show pemerahan susu kambing, tur mini zoo, dan area bermain untuk satu rombongan.',
+                img: "{{ asset('images/rombongan-domba.jpg') }}",
+                alt: 'Kunjungan edukasi rombongan di Provit Farm Village',
+            },
+            {
+                pill: 'INFO & PROMO',
+                title: 'Promo liburan keluarga & show pemerahan susu kambing segar.',
+                desc: 'Nikmati pengalaman memberi pakan satwa jinak, edukasi peternakan, dan promo menarik untuk keluarga.',
+                img: "{{ asset('images/rombongan-domba.jpg') }}",
+                alt: 'Promo dan aktivitas keluarga di Provit Farm Village',
+            },
+            {
+                pill: 'KUNJUNGAN EDUKASI',
+                title: 'Belajar langsung bersama tim peternakan di kaki Gunung Slamet.',
+                desc: 'Cocok untuk studi lapangan siswa, komunitas hobi, maupun wisata keluarga akhir pekan.',
+                img: "{{ asset('images/rombongan-domba.jpg') }}",
+                alt: 'Kunjungan edukasi di Provit Farm Village',
+            },
+        ];
+
+        const dots = document.querySelectorAll('.pfv-carousel-dot');
+        const pillEl = document.querySelector('.pfv-group-banner__pill');
+        const titleEl = document.querySelector('.pfv-group-banner__title');
+        const descEl = document.querySelector('.pfv-group-banner__desc');
+        const imgEl = document.querySelector('.pfv-group-banner__img');
+
+        dots.forEach((dot) => {
+            dot.addEventListener('click', () => {
+                const idx = Number(dot.dataset.slide || 0);
+                const item = slides[idx];
+                if (!item) return;
+
+                if (pillEl) pillEl.textContent = item.pill;
+                if (titleEl) titleEl.textContent = item.title;
+                if (descEl) descEl.textContent = item.desc;
+                if (imgEl) {
+                    imgEl.src = item.img;
+                    imgEl.alt = item.alt;
+                }
+
+                dots.forEach((d) => d.classList.toggle('is-active', d === dot));
+            });
+        });
+    });
+</script>
 </body>
 </html>
