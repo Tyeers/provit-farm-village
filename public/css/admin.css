@@ -1921,3 +1921,128 @@ body {
     justify-content: flex-end;
   }
 }
+
+/* =========================================================
+   HALAMAN ADMIN KRITIK & SARAN
+   ========================================================= */
+.feedback-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.feedback-item-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  background-color: var(--dash-surface);
+  border: 1px solid #ece5d5;
+  border-radius: 16px;
+  padding: 18px 22px;
+}
+
+.feedback-item-card__body {
+  min-width: 0;
+  flex: 1;
+}
+
+.feedback-item-card__top {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 6px;
+}
+
+.feedback-item-card__author {
+  font-size: 0.95rem;
+  color: var(--dash-ink);
+}
+
+.feedback-item-card__phone {
+  font-size: 0.8125rem;
+  color: var(--dash-muted);
+  background-color: #f6f2e8;
+  padding: 3px 10px;
+  border-radius: var(--radius-pill);
+}
+
+.feedback-item-card__message {
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--dash-ink);
+  line-height: 1.5;
+}
+
+.feedback-type-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: var(--radius-pill);
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+
+.feedback-type-pill--saran {
+  background-color: #e9f2ec;
+  color: #275d39;
+}
+
+.feedback-type-pill--kritik {
+  background-color: #faece6;
+  color: #b24b22;
+}
+
+.feedback-type-pill--pertanyaan {
+  background-color: #eef1f7;
+  color: #334e7a;
+}
+
+.feedback-item-card__actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.btn-wa-contact {
+  display: inline-flex;
+  align-items: center;
+  padding: 7px 14px;
+  border-radius: var(--radius-pill);
+  background-color: var(--admin-sidebar-active);
+  color: #ffffff;
+  font-size: 0.78rem;
+  font-weight: 500;
+  text-decoration: none;
+  transition: opacity var(--transition-fast);
+}
+
+.btn-wa-contact:hover {
+  opacity: 0.9;
+}
+
+.btn-outline-action {
+  padding: 7px 14px;
+  border-radius: var(--radius-pill);
+  border: 1px solid #2b4531;
+  background-color: transparent;
+  color: #2b4531;
+  font-family: var(--font-sans);
+  font-size: 0.78rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.btn-outline-action:hover {
+  background-color: #f2f6f3;
+}
+
+@media (max-width: 860px) {
+  .feedback-item-card {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
