@@ -291,6 +291,7 @@
         const baseUpdateUrl = "{{ url('/admin/reservasi-rombongan') }}";
 
         let currentReservationMeta = {
+            status: @json($firstReservation?->status ?? 'baru'),
             institution: @json($firstReservation?->institution_name ?? ''),
             type: @json($firstReservation?->group_type ?? ''),
             date: @json($firstReservation ? $firstReservation->visit_date->translatedFormat('d M Y') : ''),
@@ -316,17 +317,31 @@
                 return;
             }
 
+            let statusText = 'MENUNGGU KONFIRMASI';
+            let closingNote = 'Pengajuan reservasi Anda sedang kami tinjau dan akan segera dikonfirmasi.';
+
+            if (currentReservationMeta.status === 'dikonfirmasi') {
+                statusText = 'DITERIMA / DIKONFIRMASI';
+                closingNote = 'Pengajuan reservasi rombongan Anda telah diterima. Silakan tunjukkan pesan ini kepada petugas loket saat kedatangan. Terima kasih!';
+            } else if (currentReservationMeta.status === 'ditolak') {
+                statusText = 'DITOLAK';
+                closingNote = 'Mohon maaf, pengajuan reservasi rombongan Anda belum dapat kami terima. Silakan hubungi admin untuk informasi atau penjadwalan ulang.';
+            }
+
             const noteText = (adminNote?.value || '').trim();
             const lines = [
                 `Halo ${currentReservationMeta.pic || 'Kak/Bu'}, kami dari tim *Provit Farm Village* menindaklanjuti pengajuan reservasi rombongan:`,
                 `- Instansi: *${currentReservationMeta.institution}* (${currentReservationMeta.type})`,
                 `- Tanggal kunjungan: *${currentReservationMeta.date}*`,
                 `- Jumlah peserta: *${currentReservationMeta.participants}*`,
+                `- Status reservasi: *${statusText}*`,
             ];
 
             if (noteText) {
-                lines.push(`- Catatan/Info: ${noteText}`);
+                lines.push(`- Catatan admin: ${noteText}`);
             }
+
+            lines.push('', closingNote);
 
             waLinkBtn.href = `https://wa.me/${phone}?text=${encodeURIComponent(lines.join('\n'))}`;
             waLinkBtn.style.display = 'inline-flex';
@@ -339,7 +354,7 @@
                 rows.forEach((r) => r.classList.remove('is-selected'));
                 row.classList.add('is-selected');
 
-                const { id, institution, type, date, participants, pic, whatsapp, note } = row.dataset;
+                const { id, status, institution, type, date, participants, pic, whatsapp, note } = row.dataset;
                 if (detailInstitution) detailInstitution.textContent = institution;
                 if (detailType) detailType.textContent = type;
                 if (detailDate) detailDate.textContent = date;
@@ -353,6 +368,7 @@
                 }
 
                 currentReservationMeta = {
+                    status: status || 'baru',
                     institution: institution || '',
                     type: type || '',
                     date: date || '',
@@ -369,4 +385,3 @@
     </script>
 </body>
 </html>
-```[cite: 8, 9]

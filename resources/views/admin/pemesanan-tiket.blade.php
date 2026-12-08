@@ -294,11 +294,25 @@
                 return;
             }
 
+            let statusText = 'MENUNGGU VERIFIKASI';
+            let closingNote = 'Pesanan Anda sedang kami periksa dan akan segera dikonfirmasi.';
+
+            if (dataset.status === 'verified') {
+                statusText = 'DITERIMA / TERVERIFIKASI';
+                closingNote = 'Pembayaran Anda telah diterima. Silakan tunjukkan pesan ini di loket saat kedatangan. Terima kasih!';
+            } else if (dataset.status === 'rejected') {
+                statusText = 'DITOLAK';
+                closingNote = 'Mohon maaf, pembayaran Anda ditolak karena bukti belum valid. Silakan hubungi admin untuk informasi lebih lanjut.';
+            }
+
             const text = [
                 `Halo ${dataset.name || 'Kak'}, konfirmasi pesanan tiket *Provit Farm Village*:`,
                 `- Kode: *${dataset.code}*`,
                 `- Tanggal Kunjungan: *${dataset.visit}*`,
                 `- Nominal: *${dataset.amount}*`,
+                `- Status Pembayaran: *${statusText}*`,
+                '',
+                closingNote,
             ].join('\n');
 
             btnWaCustomer.href = `https://wa.me/${phone}?text=${encodeURIComponent(text)}`;

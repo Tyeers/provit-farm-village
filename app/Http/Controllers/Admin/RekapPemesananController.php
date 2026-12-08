@@ -16,7 +16,14 @@ class RekapPemesananController extends Controller
         [$range, $startDate, $endDate] = $this->resolveDateRange($request);
         [$kpis, $chartItems, $rekapRows] = $this->buildReportData($startDate, $endDate);
 
-        return view('admin.rekap-pemesanan', compact('range', 'kpis', 'chartItems', 'rekapRows'));
+        return view('admin.rekap-pemesanan', compact(
+            'range',
+            'startDate',
+            'endDate',
+            'kpis',
+            'chartItems',
+            'rekapRows'
+        ));
     }
 
     public function exportExcel(Request $request): StreamedResponse
@@ -28,6 +35,7 @@ class RekapPemesananController extends Controller
 
         return response()->streamDownload(function () use ($rekapRows) {
             $out = fopen('php://output', 'w');
+            fprintf($out, chr(0xEF) . chr(0xBB) . chr(0xBF));
             fputcsv($out, ['Tanggal', 'Tiket Individu', 'Rombongan', 'Total Tiket', 'Status Pembayaran']);
 
             foreach ($rekapRows as $row) {
@@ -80,9 +88,13 @@ class RekapPemesananController extends Controller
             $endDate->toDateString(),
         ])->get();
 
+        $rejectedStatuses = ['rejected', 'ditolak'];
+        $pendingStatuses = ['pending', 'baru'];
+        $confirmedGroupStatuses = ['confirmed', 'dikonfirmasi'];
+
         $totalOrders = $ticketOrders->count() + $groupReservations->count();
-        $individualTickets = (int) $ticketOrders->where('status', '!=', 'rejected')->sum('quantity');
-        $groupTickets = (int) $groupReservations->where('status', '!=', 'rejected')->sum(
+        $individualTickets = (int) $ticketOrders->whereNotIn('status', $rejectedStatuses)->sum('quantity');
+        $groupTickets = (int) $groupReservations->whereNotIn('status', $rejectedStatuses)->sum(
             fn ($g) => (int) ($g->participant_count ?? $g->participants ?? $g->quantity ?? 0)
         );
         $ticketsSold = $individualTickets + $groupTickets;
@@ -92,13 +104,15 @@ class RekapPemesananController extends Controller
             ? round(($verifiedCount / $ticketOrders->count()) * 100) . '%'
             : '0%';
 
+        $confirmedGroupCount = $groupReservations->whereIn('status', $confirmedGroupStatuses)->count();
+
         $kpis = [
             'total_orders'            => number_format($totalOrders, 0, ',', '.'),
             'total_orders_meta'       => $ticketOrders->count() . ' tiket individu · ' . $groupReservations->count() . ' rombongan',
             'tickets_sold'            => number_format($ticketsSold, 0, ',', '.'),
             'tickets_sold_meta'       => $individualTickets . ' individu · ' . $groupTickets . ' peserta rombongan',
             'group_reservations'      => number_format($groupReservations->count(), 0, ',', '.'),
-            'group_reservations_meta' => $groupReservations->where('status', 'confirmed')->count() . ' rombongan terkonfirmasi',
+            'group_reservations_meta' => $confirmedGroupCount . ' rombongan terkonfirmasi',
             'verified_rate'           => $verifiedRate,
             'verified_rate_meta'      => $verifiedCount . ' dari ' . $ticketOrders->count() . ' pesanan tiket terverifikasi',
         ];
@@ -107,25 +121,33 @@ class RekapPemesananController extends Controller
         $cursor = $startDate->copy()->startOfDay();
         while ($cursor->lte($endDate)) {
             $dateKey = $cursor->toDateString();
-            $dayTickets = $ticketOrders->filter(fn ($o) => $o->visit_date?->toDateString() === $dateKey);
-            $dayGroups = $groupReservations->filter(fn ($g) => $g->visit_date?->toDateString() === $dateKey);
 
-            $indQty = (int) $dayTickets->where('status', '!=', 'rejected')->sum('quantity');
-            $grpQty = (int) $dayGroups->where('status', '!=', 'rejected')->sum(
+            $dayTickets = $ticketOrders->filter(
+                fn ($o) => $o->visit_date && Carbon::parse($o->visit_date)->toDateString() === $dateKey
+            );
+            $dayGroups = $groupReservations->filter(
+                fn ($g) => $g->visit_date && Carbon::parse($g->visit_date)->toDateString() === $dateKey
+            );
+
+            $indQty = (int) $dayTickets->whereNotIn('status', $rejectedStatuses)->sum('quantity');
+            $grpQty = (int) $dayGroups->whereNotIn('status', $rejectedStatuses)->sum(
                 fn ($g) => (int) ($g->participant_count ?? $g->participants ?? $g->quantity ?? 0)
             );
             $dayTotal = $indQty + $grpQty;
 
-            $pendingCount = $dayTickets->where('status', 'pending')->count();
+            $hasAnyTransaction = $dayTickets->count() > 0 || $dayGroups->count() > 0;
+            $pendingCount = $dayTickets->whereIn('status', $pendingStatuses)->count()
+                + $dayGroups->whereIn('status', $pendingStatuses)->count();
             $verifiedDayCount = $dayTickets->where('status', 'verified')->count();
+            $confirmedGroupDayCount = $dayGroups->whereIn('status', $confirmedGroupStatuses)->count();
 
-            if ($dayTotal === 0) {
+            if (! $hasAnyTransaction) {
                 $statusText = 'Tidak ada transaksi';
                 $badgeClass = 'status-badge--pending';
             } elseif ($pendingCount > 0) {
                 $statusText = "{$pendingCount} menunggu verifikasi";
                 $badgeClass = 'status-badge--pending';
-            } elseif ($verifiedDayCount > 0 || $dayGroups->where('status', 'confirmed')->count() > 0) {
+            } elseif ($verifiedDayCount > 0 || $confirmedGroupDayCount > 0) {
                 $statusText = 'Terverifikasi';
                 $badgeClass = 'status-badge--verified';
             } else {

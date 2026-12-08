@@ -5,6 +5,60 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Admin — Rekap Pemesanan | Provit Farm Village</title>
     <link rel="stylesheet" href="{{ asset('css/admin.css') }}" />
+    <style>
+        .chart-bars.chart-bars--rekap {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            width: 100%;
+            max-height: 260px;
+            padding: 8px 6px 8px 0;
+            overflow-y: auto;
+            overflow-x: hidden;
+        }
+
+        .chart-bars--rekap .chart-bar-item {
+            display: flex;
+            flex-direction: row;
+            align-items: center;
+            gap: 12px;
+            width: 100%;
+        }
+
+        .chart-bars--rekap .chart-bar-label {
+            flex: 0 0 56px;
+            font-size: 12px;
+            color: #4b5563;
+            white-space: nowrap;
+        }
+
+        .chart-bars--rekap .chart-bar-track {
+            flex: 1;
+            height: 14px;
+            background-color: #f3efe6;
+            border-radius: 999px;
+            overflow: hidden;
+        }
+
+        .chart-bars--rekap .chart-bar {
+            height: 100%;
+            background-color: #2f5233;
+            border-radius: 999px;
+            transition: width 0.25s ease, background-color 0.2s ease;
+        }
+
+        .chart-bars--rekap .chart-bar--accent {
+            background-color: #c86d3b;
+        }
+
+        .chart-bars--rekap .chart-bar-value {
+            flex: 0 0 64px;
+            font-size: 12px;
+            color: #6b7280;
+            text-align: right;
+            white-space: nowrap;
+        }
+    </style>
 </head>
 <body>
     <div class="admin-shell">
@@ -81,7 +135,7 @@
 
                 <div class="report-toolbar__actions">
                     <button type="button" id="btn-export-pdf" class="btn-outline-pill">Unduh PDF</button>
-                    <a href="{{ route('admin.rekap.export-excel', ['range' => $range]) }}" class="btn-solid-forest">Unduh Excel</a>
+                    <a href="{{ route('admin.rekap.export-excel', request()->only(['range', 'start_date', 'end_date'])) }}" class="btn-solid-forest">Unduh Excel</a>
                 </div>
             </div>
 
@@ -129,14 +183,15 @@
                 <div class="chart-bars chart-bars--rekap">
                     @foreach ($chartItems as $bar)
                         <div class="chart-bar-item">
+                            <span class="chart-bar-label">{{ $bar['label'] }}</span>
                             <div class="chart-bar-track">
                                 <div
                                     class="chart-bar {{ $bar['accent'] ? 'chart-bar--accent' : '' }}"
-                                    style="height: {{ $bar['percent'] }}%;"
+                                    style="width: {{ $bar['percent'] }}%;"
                                     title="{{ $bar['label'] }}: {{ $bar['value'] }}"
                                 ></div>
                             </div>
-                            <span class="chart-bar-label">{{ $bar['label'] }}</span>
+                            <span class="chart-bar-value">{{ $bar['value'] }}</span>
                         </div>
                     @endforeach
                 </div>
