@@ -66,7 +66,7 @@ class PromotionController extends Controller
         ]);
 
         return redirect()
-            ->route('admin.informasi-promosi')
+            ->route('admin.promotions.index')
             ->with('success', 'Informasi / promosi berhasil ditambahkan.');
     }
 
