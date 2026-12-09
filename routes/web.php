@@ -10,7 +10,18 @@ use App\Http\Controllers\Admin\TicketOrderController as AdminTicketOrderControll
 use App\Http\Controllers\FeedbackController;
 use App\Http\Controllers\GroupReservationController;
 use App\Http\Controllers\TicketOrderController;
+use App\Http\Controllers\Admin\DashboardController;
 use Illuminate\Support\Facades\Route;
+
+// if (app()->environment('local')) {
+//     Route::get('/_postman-token', function () {
+//         session()->start();
+
+//         return response()->json([
+//             'csrf_token' => csrf_token(),
+//         ]);
+//     });
+// }
 
 Route::get('/', function () {
     return view('index');
@@ -42,11 +53,10 @@ Route::prefix('admin')->name('admin.')->group(function () {
 
     // Seluruh route admin wajib login & terdaftar sebagai admin
     Route::middleware('admin')->group(function () {
-        Route::get('/dashboard', function () {
-            return view('admin.dashboard');
-        })->name('dashboard');
+        Route::get('/dashboard', [DashboardController::class, 'index'])
+            ->name('dashboard');
 
-    Route::get('/pemesanan-tiket', [AdminTicketOrderController::class, 'index'])
+        Route::get('/pemesanan-tiket', [AdminTicketOrderController::class, 'index'])
             ->name('pemesanan-tiket.index');
         Route::patch('/pemesanan-tiket/{ticketOrder}/setujui', [AdminTicketOrderController::class, 'approve'])
             ->name('pemesanan-tiket.approve');

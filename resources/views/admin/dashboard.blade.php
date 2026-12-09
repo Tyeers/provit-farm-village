@@ -29,7 +29,7 @@
 
                     <div>
                         <h1 class="admin-page-title">Dashboard</h1>
-                        <p class="admin-page-subtitle">Ringkasan aktivitas Provit Farm Village hari ini</p>
+                        <p class="admin-page-subtitle">Ringkasan aktivitas Provit Farm Village hari ini ({{ \Carbon\Carbon::now()->locale('id')->isoFormat('D MMMM YYYY') }})</p>
                     </div>
                 </div>
 
@@ -39,14 +39,14 @@
                             <circle cx="11" cy="11" r="7" />
                             <path stroke-linecap="round" d="M21 21l-4.35-4.35" />
                         </svg>
-                        <input id="dashboard-search" type="search" class="admin-search__input" placeholder="Cari..." />
+                        <input id="dashboard-search" type="search" class="admin-search__input" placeholder="Cari pesanan..." />
                     </label>
 
-                    <button type="button" class="admin-notif-btn" aria-label="Notifikasi">
+                    <a href="{{ url('/admin/pemesanan-tiket') }}" class="admin-notif-btn" aria-label="Notifikasi verifikasi pembayaran">
                         <svg width="17" height="17" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.4-1.4A2 2 0 0118 14.2V11a6 6 0 10-12 0v3.2a2 2 0 01-.6 1.4L4 17h5m6 0a3 3 0 11-6 0h6z" />
                         </svg>
-                    </button>
+                    </a>
                 </div>
             </header>
 
@@ -54,25 +54,25 @@
             <section class="kpi-grid" aria-label="Ringkasan Statistik">
                 <article class="kpi-card">
                     <p class="kpi-card__label">Pesanan hari ini</p>
-                    <p class="kpi-card__value">18</p>
-                    <p class="kpi-card__meta">+4 dari kemarin</p>
+                    <p class="kpi-card__value">{{ $ordersToday }}</p>
+                    <p class="kpi-card__meta">{{ $ordersDiffText }}</p>
                 </article>
 
                 <article class="kpi-card">
                     <p class="kpi-card__label">Menunggu verifikasi</p>
-                    <p class="kpi-card__value">5</p>
+                    <p class="kpi-card__value">{{ $pendingOrdersCount }}</p>
                     <p class="kpi-card__meta">Perlu tindakan</p>
                 </article>
 
                 <article class="kpi-card">
                     <p class="kpi-card__label">Reservasi rombongan baru</p>
-                    <p class="kpi-card__value">3</p>
+                    <p class="kpi-card__value">{{ $newReservationsCount }}</p>
                     <p class="kpi-card__meta">Menunggu konfirmasi</p>
                 </article>
 
                 <article class="kpi-card">
                     <p class="kpi-card__label">Kritik &amp; saran baru</p>
-                    <p class="kpi-card__value">6</p>
+                    <p class="kpi-card__value">{{ $unhandledFeedbackCount }}</p>
                     <p class="kpi-card__meta">Belum ditanggapi</p>
                 </article>
             </section>
@@ -83,34 +83,20 @@
                     <h2 class="panel-card__title">Pemesanan 7 hari terakhir</h2>
 
                     <div class="bar-chart" role="img" aria-label="Grafik pemesanan 7 hari terakhir">
-                        <div class="bar-chart__col">
-                            <div class="bar-chart__bar" style="--val: 56;" title="Sen: 56"></div>
-                            <span class="bar-chart__label">Sen</span>
-                        </div>
-                        <div class="bar-chart__col">
-                            <div class="bar-chart__bar" style="--val: 44;" title="Sel: 44"></div>
-                            <span class="bar-chart__label">Sel</span>
-                        </div>
-                        <div class="bar-chart__col">
-                            <div class="bar-chart__bar" style="--val: 68;" title="Rab: 68"></div>
-                            <span class="bar-chart__label">Rab</span>
-                        </div>
-                        <div class="bar-chart__col">
-                            <div class="bar-chart__bar" style="--val: 48;" title="Kam: 48"></div>
-                            <span class="bar-chart__label">Kam</span>
-                        </div>
-                        <div class="bar-chart__col">
-                            <div class="bar-chart__bar" style="--val: 82;" title="Jum: 82"></div>
-                            <span class="bar-chart__label">Jum</span>
-                        </div>
-                        <div class="bar-chart__col">
-                            <div class="bar-chart__bar bar-chart__bar--peak" style="--val: 124;" title="Sab: 124"></div>
-                            <span class="bar-chart__label">Sab</span>
-                        </div>
-                        <div class="bar-chart__col">
-                            <div class="bar-chart__bar bar-chart__bar--peak" style="--val: 108;" title="Min: 108"></div>
-                            <span class="bar-chart__label">Min</span>
-                        </div>
+                        @foreach ($chartDays as $day)
+                            @php
+                                $scaledVal = $maxChartCount > 0 ? round(($day['count'] / $maxChartCount) * 100) : 0;
+                                $isPeak = $day['count'] > 0 && $day['count'] === $maxChartCount;
+                            @endphp
+                            <div class="bar-chart__col">
+                                <div
+                                    class="bar-chart__bar {{ $isPeak ? 'bar-chart__bar--peak' : '' }}"
+                                    style="--val: {{ $scaledVal }};"
+                                    title="{{ $day['label'] }} ({{ $day['date_label'] }}): {{ $day['count'] }} pesanan"
+                                ></div>
+                                <span class="bar-chart__label">{{ $day['label'] }}</span>
+                            </div>
+                        @endforeach
                     </div>
                 </article>
 
@@ -120,15 +106,15 @@
                     <div class="action-list">
                         <div class="action-item">
                             <div>
-                                <p class="action-item__title">5 pembayaran menunggu verifikasi</p>
+                                <p class="action-item__title">{{ $pendingOrdersCount }} pembayaran menunggu verifikasi</p>
                                 <p class="action-item__sub">Pemesanan Tiket</p>
                             </div>
-                            <a href="{{ url('/admin/pesanan-tiket') }}" class="action-item__btn">Buka</a>
+                            <a href="{{ url('/admin/pemesanan-tiket') }}" class="action-item__btn">Buka</a>
                         </div>
 
                         <div class="action-item">
                             <div>
-                                <p class="action-item__title">3 reservasi rombongan baru</p>
+                                <p class="action-item__title">{{ $newReservationsCount }} reservasi rombongan baru</p>
                                 <p class="action-item__sub">Reservasi Rombongan</p>
                             </div>
                             <a href="{{ url('/admin/reservasi-rombongan') }}" class="action-item__btn">Buka</a>
@@ -136,7 +122,7 @@
 
                         <div class="action-item">
                             <div>
-                                <p class="action-item__title">6 kritik &amp; saran belum dibalas</p>
+                                <p class="action-item__title">{{ $unhandledFeedbackCount }} kritik &amp; saran belum dibalas</p>
                                 <p class="action-item__sub">Kritik &amp; Saran</p>
                             </div>
                             <a href="{{ url('/admin/kritik-saran') }}" class="action-item__btn">Buka</a>
@@ -150,7 +136,7 @@
                 <h2 class="panel-card__title">Pemesanan terbaru</h2>
 
                 <div class="table-wrap">
-                    <table class="orders-table">
+                    <table class="orders-table" id="recent-orders-table">
                         <thead>
                             <tr>
                                 <th>Kode</th>
@@ -162,30 +148,33 @@
                             </tr>
                         </thead>
                         <tbody>
-                            <tr>
-                                <td>PFV-0001</td>
-                                <td>Budi S.</td>
-                                <td>12 Des</td>
-                                <td>2</td>
-                                <td>Rp55.000</td>
-                                <td><span class="status-badge status-badge--pending">Menunggu verifikasi</span></td>
-                            </tr>
-                            <tr>
-                                <td>PFV-0002</td>
-                                <td>Siti R.</td>
-                                <td>12 Des</td>
-                                <td>4</td>
-                                <td>Rp80.000</td>
-                                <td><span class="status-badge status-badge--verified">Terverifikasi</span></td>
-                            </tr>
-                            <tr>
-                                <td>PFV-0003</td>
-                                <td>Andi P.</td>
-                                <td>13 Des</td>
-                                <td>3</td>
-                                <td>Rp45.000</td>
-                                <td><span class="status-badge status-badge--pending">Menunggu verifikasi</span></td>
-                            </tr>
+                            @forelse ($recentOrders as $order)
+                                @php
+                                    $status = strtolower((string) ($order->status ?? 'pending'));
+                                    $isVerified = in_array($status, ['verified', 'terverifikasi', 'confirmed', 'paid', 'lunas', 'disetujui'], true);
+                                    $statusLabel = $isVerified ? 'Terverifikasi' : 'Menunggu verifikasi';
+                                    $visitDate = $order->visit_date
+                                        ? \Carbon\Carbon::parse($order->visit_date)->locale('id')->isoFormat('D MMM')
+                                        : '-';
+                                    $totalAmount = (int) ($order->total_price ?? $order->total ?? 0);
+                                @endphp
+                                <tr>
+                                    <td>{{ $order->order_code ?? $order->code ?? ('PFV-' . $order->id) }}</td>
+                                    <td>{{ $order->pic_name ?? $order->customer_name ?? $order->name ?? '-' }}</td>
+                                    <td>{{ $visitDate }}</td>
+                                    <td>{{ $order->quantity ?? $order->ticket_count ?? 0 }}</td>
+                                    <td>Rp{{ number_format($totalAmount, 0, ',', '.') }}</td>
+                                    <td>
+                                        <span class="status-badge {{ $isVerified ? 'status-badge--verified' : 'status-badge--pending' }}">
+                                            {{ $statusLabel }}
+                                        </span>
+                                    </td>
+                                </tr>
+                            @empty
+                                <tr>
+                                    <td colspan="6">Belum ada data pemesanan tiket.</td>
+                                </tr>
+                            @endforelse
                         </tbody>
                     </table>
                 </div>
@@ -197,6 +186,8 @@
         const sidebarBtn = document.getElementById('admin-menu-btn');
         const sidebar = document.getElementById('admin-sidebar');
         const backdrop = document.getElementById('sidebar-backdrop');
+        const searchInput = document.getElementById('dashboard-search');
+        const orderRows = document.querySelectorAll('#recent-orders-table tbody tr');
 
         function toggleSidebar(forceState) {
             const shouldOpen = typeof forceState === 'boolean'
@@ -211,6 +202,16 @@
         if (sidebarBtn && sidebar && backdrop) {
             sidebarBtn.addEventListener('click', () => toggleSidebar());
             backdrop.addEventListener('click', () => toggleSidebar(false));
+        }
+
+        if (searchInput && orderRows.length > 0) {
+            searchInput.addEventListener('input', (e) => {
+                const keyword = e.target.value.trim().toLowerCase();
+                orderRows.forEach((row) => {
+                    const text = row.textContent.toLowerCase();
+                    row.style.display = text.includes(keyword) ? '' : 'none';
+                });
+            });
         }
     </script>
 </body>
