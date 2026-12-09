@@ -29,7 +29,7 @@
                 <h2 class="site-footer__heading">Kontak</h2>
                 <ul class="site-footer__list">
                     <li>
-                        <a href="tel:+6285189992121" class="site-footer__link">+62 851-8999-2121</a>
+                        <a href="https://wa.me/6285189992121" class="site-footer__link">+62 851-8999-2121</a>
                     </li>
                     <li><span class="site-footer__text">Ciberem, Sumbang</span></li>
                     <li><span class="site-footer__text">Banyumas, Jawa Tengah</span></li>
@@ -41,7 +41,7 @@
                 <h2 class="site-footer__heading">Ikuti Kami</h2>
                 <ul class="site-footer__list">
                     <li>
-                        <a href="https://instagram.com" target="_blank" rel="noopener noreferrer" class="site-footer__link">
+                        <a href="https://www.instagram.com/provitland/" target="_blank" rel="noopener noreferrer" class="site-footer__link">
                             Instagram
                         </a>
                     </li>
