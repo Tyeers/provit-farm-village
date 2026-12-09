@@ -43,15 +43,15 @@
                     @csrf
 
                     <div class="auth-field">
-                        <label for="login" class="auth-field__label">Email / Username</label>
+                        <label for="email" class="auth-field__label">Email</label>
                         <input
-                            id="login"
-                            type="text"
-                            name="login"
-                            value="{{ old('login') }}"
+                            id="email"
+                            type="email"
+                            name="email"
+                            value="{{ old('email') }}"
                             class="auth-field__input"
                             placeholder="Email"
-                            autocomplete="username"
+                            autocomplete="email"
                             required
                             autofocus
                         />

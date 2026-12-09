@@ -6,7 +6,6 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Schema;
 use Illuminate\View\View;
 
 class AuthController extends Controller
@@ -19,40 +18,29 @@ class AuthController extends Controller
     public function login(Request $request): RedirectResponse
     {
         $credentials = $request->validate([
-            'login' => ['required', 'string'],
+            'email' => ['required', 'email'],
             'password' => ['required', 'string'],
         ], [
-            'login.required' => 'Email atau username wajib diisi.',
+            'email.required' => 'Email wajib diisi.',
+            'email.email' => 'Format email tidak valid.',
             'password.required' => 'Kata sandi wajib diisi.',
         ]);
 
-        $loginInput = trim($credentials['login']);
         $remember = $request->boolean('remember');
 
-        if (filter_var($loginInput, FILTER_VALIDATE_EMAIL)) {
-            $attempts = [
-                ['email' => $loginInput, 'password' => $credentials['password']],
-            ];
-        } else {
-            $attempts = [];
-            if (Schema::hasColumn('users', 'username')) {
-                $attempts[] = ['username' => $loginInput, 'password' => $credentials['password']];
-            }
-            $attempts[] = ['name' => $loginInput, 'password' => $credentials['password']];
-        }
+        if (Auth::attempt([
+            'email' => strtolower(trim($credentials['email'])),
+            'password' => $credentials['password'],
+        ], $remember)) {
+            $request->session()->regenerate();
 
-        foreach ($attempts as $attempt) {
-            if (Auth::attempt($attempt, $remember)) {
-                $request->session()->regenerate();
-
-                return redirect()->intended('/admin/dashboard');
-            }
+            return redirect()->intended('/admin/dashboard');
         }
 
         return back()
-            ->withInput($request->only('login', 'remember'))
+            ->withInput($request->only('email', 'remember'))
             ->withErrors([
-                'login' => 'Email / username atau kata sandi tidak sesuai.',
+                'email' => 'Email atau kata sandi tidak sesuai.',
             ]);
     }
 
