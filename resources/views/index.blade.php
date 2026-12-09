@@ -14,9 +14,14 @@
     <!-- Vanilla CSS Eksternal Gabungan -->
     <link rel="stylesheet" href="{{ asset('css/style.css') }}">
     <link rel="stylesheet" href="{{ asset('css/animasi.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/promo.css') }}">
 </head>
 <body>
     @include('layouts.navbar')
+
+    <section class="promo-page" aria-label="Promo Provit Farm Village">
+        @include('partials.promo-showcase')
+    </section>
 
     {{-- Isi body lainnya --}}
 
@@ -84,9 +89,9 @@
             <div class="pfv-hero__content">
                 <span class="pfv-hero__badge">SUMBANG, BANYUMAS &middot; KAKI GUNUNG SLAMET</span>
 
-                <h1 class="pfv-hero__title">
+                <h2 class="pfv-hero__title">
                     Belajar, bermain, dan menikmati susu kambing segar
-                </h1>
+                </h2>
 
                 <p class="pfv-hero__desc">
                     Agrowisata terpadu bergaya pedesaan Belanda &mdash; tempat keluarga belajar dunia peternakan, bertemu satwa jinah, dan bermain puas di udara segar.
@@ -1138,6 +1143,7 @@
         scheduleAutoplay();
     });
 </script>
+<script src="{{ asset('js/promo.js') }}" defer></script>
 <script src="{{ asset('js/animasi.js') }}"></script>
 </body>
 </html>

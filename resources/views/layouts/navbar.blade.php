@@ -2,6 +2,7 @@
 <html lang="id">
     @php
         $homeAnchor = request()->routeIs('home') ? '#' : route('home') . '#';
+    $isPromoPage = request()->routeIs('promo');
     @endphp
     <head>
         <meta charset="UTF-8" />
@@ -15,7 +16,7 @@
         <div class="announcement-bar">
             <div class="announcement-bar__inner">
             <span>Promo Liburan Akhir Tahun · Tiket grup sekolah &amp; komunitas dapat harga spesial</span>
-            <a href="{{ $homeAnchor }}tiket" class="announcement-bar__link">
+            <a href="https://wa.me/6285189992121?text=Halo%20Provit%20Farm%20Village%2C%20saya%20ingin%20bertanya%20tentang%20promo." class="announcement-bar__link" target="_blank" rel="noopener noreferrer" aria-label="Hubungi Provit Farm Village tentang promo melalui WhatsApp">
                 <span>Lihat promo</span>
                 <span aria-hidden="true">&rarr;</span>
             </a>
@@ -36,10 +37,11 @@
 
             <!-- Desktop Links -->
             <ul class="navbar__menu">
-                <li><a href="{{ $homeAnchor }}beranda" class="navbar__link navbar__link--active">Beranda</a></li>
+                <li><a href="{{ $homeAnchor }}beranda" class="navbar__link {{ request()->routeIs('home') ? 'navbar__link--active' : '' }}">Beranda</a></li>
                 <li><a href="{{ $homeAnchor }}tentang-kami" class="navbar__link">Tentang</a></li>
                 <li><a href="{{ $homeAnchor }}wahana" class="navbar__link">Wahana</a></li>
                 <li><a href="{{ $homeAnchor }}tiket" class="navbar__link">Tiket</a></li>
+                <li><a href="{{ route('promo') }}" class="navbar__link {{ $isPromoPage ? 'navbar__link--active' : '' }}" @if ($isPromoPage) aria-current="page" @endif>Promo</a></li>
                 <li><a href="{{ $homeAnchor }}lokasi" class="navbar__link">Lokasi</a></li>
             </ul>
 
@@ -68,10 +70,11 @@
             <!-- Mobile Drawer -->
             <div id="mobile-menu" class="navbar__drawer">
             <ul class="navbar__drawer-list">
-                <li><a href="{{ $homeAnchor }}beranda" class="navbar__drawer-link navbar__drawer-link--active">Beranda</a></li>
+                <li><a href="{{ $homeAnchor }}beranda" class="navbar__drawer-link {{ request()->routeIs('home') ? 'navbar__drawer-link--active' : '' }}">Beranda</a></li>
                 <li><a href="{{ $homeAnchor }}tentang-kami" class="navbar__drawer-link">Tentang</a></li>
                 <li><a href="{{ $homeAnchor }}wahana" class="navbar__drawer-link">Wahana</a></li>
                 <li><a href="{{ $homeAnchor }}tiket" class="navbar__drawer-link">Tiket</a></li>
+                <li><a href="{{ route('promo') }}" class="navbar__drawer-link {{ $isPromoPage ? 'navbar__drawer-link--active' : '' }}" @if ($isPromoPage) aria-current="page" @endif>Promo</a></li>
                 <li><a href="{{ $homeAnchor }}lokasi" class="navbar__drawer-link">Lokasi</a></li>
             </ul>
             </div>

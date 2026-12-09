@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin\AuthController;
+use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\FeedbackController as AdminFeedbackController;
 use App\Http\Controllers\Admin\GroupReservationController as GroupReservationAdminController;
 use App\Http\Controllers\Admin\PromotionController;
@@ -10,7 +11,6 @@ use App\Http\Controllers\Admin\TicketOrderController as AdminTicketOrderControll
 use App\Http\Controllers\FeedbackController;
 use App\Http\Controllers\GroupReservationController;
 use App\Http\Controllers\TicketOrderController;
-use App\Http\Controllers\Admin\DashboardController;
 use Illuminate\Support\Facades\Route;
 
 // if (app()->environment('local')) {
@@ -26,6 +26,10 @@ use Illuminate\Support\Facades\Route;
 Route::get('/', function () {
     return view('index');
 })->name('home');
+
+Route::get('/promo', function () {
+    return view('promo');
+})->name('promo');
 
 Route::get('/tiket/pembayaran', function () {
     $order = session('pending_ticket_draft');
