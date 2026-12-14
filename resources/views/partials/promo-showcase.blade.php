@@ -1,5 +1,6 @@
 @php
     $promoWhatsApp = 'https://wa.me/6285189992121?text=' . rawurlencode('Halo Provit Farm Village, saya ingin bertanya tentang promo kunjungan.');
+    $adminPromotions = ($promoSlides ?? collect())->filter(fn ($item) => !empty($item->banner_path))->values();
 @endphp
 
 <section class="promo-showcase" aria-labelledby="promo-heading">
@@ -29,40 +30,65 @@
     >
         <div class="promo-carousel__viewport">
             <div class="promo-carousel__track" data-promo-track>
-                <a
-                    class="promo-slide"
-                    href="{{ $promoWhatsApp }}"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label="Tanya promo diskon tiket 50 persen melalui WhatsApp"
-                    aria-hidden="false"
-                    tabindex="0"
-                >
-                    <img
-                        src="{{ asset('images/promo-special-50.png') }}"
-                        alt="Promo spesial diskon tiket masuk 50 persen untuk kunjungan keluarga dan pelajar"
-                        width="1344"
-                        height="768"
-                        fetchpriority="high"
+                @if ($adminPromotions->isNotEmpty())
+                    @foreach ($adminPromotions as $index => $promo)
+                        @php
+                            $waItemUrl = 'https://wa.me/6285189992121?text=' . rawurlencode("Halo Provit Farm Village, saya ingin bertanya tentang promo: {$promo->title}.");
+                        @endphp
+                        <a
+                            class="promo-slide"
+                            href="{{ $waItemUrl }}"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            aria-label="Tanya promo {{ $promo->title }} melalui WhatsApp"
+                            aria-hidden="{{ $index === 0 ? 'false' : 'true' }}"
+                            tabindex="{{ $index === 0 ? '0' : '-1' }}"
+                        >
+                            <img
+                                src="{{ asset('storage/' . $promo->banner_path) }}"
+                                alt="{{ $promo->title }}"
+                                width="1344"
+                                height="768"
+                                @if ($index === 0) fetchpriority="high" @else loading="lazy" @endif
+                            >
+                        </a>
+                    @endforeach
+                @else
+                    <a
+                        class="promo-slide"
+                        href="{{ $promoWhatsApp }}"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        aria-label="Tanya promo diskon tiket 50 persen melalui WhatsApp"
+                        aria-hidden="false"
+                        tabindex="0"
                     >
-                </a>
-                <a
-                    class="promo-slide"
-                    href="{{ $promoWhatsApp }}"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label="Tanya promo diskon kunjungan melalui WhatsApp"
-                    aria-hidden="true"
-                    tabindex="-1"
-                >
-                    <img
-                        src="{{ asset('images/promo-diskon-kunjungan.png') }}"
-                        alt="Promo diskon kunjungan Provit Farm Village dengan bonus susu kambing segar"
-                        width="1344"
-                        height="768"
-                        loading="lazy"
+                        <img
+                            src="{{ asset('images/promo-special-50.png') }}"
+                            alt="Promo spesial diskon tiket masuk 50 persen untuk kunjungan keluarga dan pelajar"
+                            width="1344"
+                            height="768"
+                            fetchpriority="high"
+                        >
+                    </a>
+                    <a
+                        class="promo-slide"
+                        href="{{ $promoWhatsApp }}"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        aria-label="Tanya promo diskon kunjungan melalui WhatsApp"
+                        aria-hidden="true"
+                        tabindex="-1"
                     >
-                </a>
+                        <img
+                            src="{{ asset('images/promo-diskon-kunjungan.png') }}"
+                            alt="Promo diskon kunjungan Provit Farm Village dengan bonus susu kambing segar"
+                            width="1344"
+                            height="768"
+                            loading="lazy"
+                        >
+                    </a>
+                @endif
             </div>
 
             <button class="promo-carousel__arrow promo-carousel__arrow--previous" type="button" data-promo-previous aria-label="Lihat promo sebelumnya">
@@ -73,9 +99,19 @@
             </button>
         </div>
 
+        @php
+            $totalSlides = $adminPromotions->isNotEmpty() ? $adminPromotions->count() : 2;
+        @endphp
         <div class="promo-carousel__dots" aria-label="Pilih poster promo">
-            <button class="promo-carousel__dot is-active" type="button" data-promo-index="0" aria-label="Poster promo 1" aria-pressed="true"></button>
-            <button class="promo-carousel__dot" type="button" data-promo-index="1" aria-label="Poster promo 2" aria-pressed="false"></button>
+            @for ($i = 0; $i < $totalSlides; $i++)
+                <button
+                    class="promo-carousel__dot {{ $i === 0 ? 'is-active' : '' }}"
+                    type="button"
+                    data-promo-index="{{ $i }}"
+                    aria-label="Poster promo {{ $i + 1 }}"
+                    aria-pressed="{{ $i === 0 ? 'true' : 'false' }}"
+                ></button>
+            @endfor
         </div>
     </section>
 </section>

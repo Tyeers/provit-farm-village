@@ -5,6 +5,7 @@ use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\FeedbackController as AdminFeedbackController;
 use App\Http\Controllers\Admin\GroupReservationController as GroupReservationAdminController;
 use App\Http\Controllers\Admin\PromotionController;
+use App\Http\Controllers\PromoController;
 use App\Http\Controllers\Admin\RekapPemesananController;
 use App\Http\Controllers\Admin\SouvenirController;
 use App\Http\Controllers\Admin\TicketOrderController as AdminTicketOrderController;
@@ -27,9 +28,7 @@ Route::get('/', function () {
     return view('index');
 })->name('home');
 
-Route::get('/promo', function () {
-    return view('promo');
-})->name('promo');
+Route::get('/promo', [PromoController::class, 'index'])->name('promo');
 
 Route::get('/tiket/pembayaran', function () {
     $order = session('pending_ticket_draft');

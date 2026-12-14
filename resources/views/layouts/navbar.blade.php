@@ -16,7 +16,7 @@
         <div class="announcement-bar">
             <div class="announcement-bar__inner">
             <span>Promo Liburan Akhir Tahun · Tiket grup sekolah &amp; komunitas dapat harga spesial</span>
-            <a href="https://wa.me/6285189992121?text=Halo%20Provit%20Farm%20Village%2C%20saya%20ingin%20bertanya%20tentang%20promo." class="announcement-bar__link" target="_blank" rel="noopener noreferrer" aria-label="Hubungi Provit Farm Village tentang promo melalui WhatsApp">
+                <a href="{{ route('promo') }}" class="announcement-bar__link">
                 <span>Lihat promo</span>
                 <span aria-hidden="true">&rarr;</span>
             </a>
