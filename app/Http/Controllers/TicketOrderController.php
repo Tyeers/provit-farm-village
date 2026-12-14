@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\TicketOrder;
+use App\Models\TicketPrice;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -10,18 +11,19 @@ use Illuminate\Support\Facades\Storage;
 
 class TicketOrderController extends Controller
 {
-    private array $packagePrices = [
-        'Tiket Reguler (Sapera)' => ['weekday' => 20000, 'weekend' => 25000],
-        'Tiket Paket Anglo'       => ['weekday' => 30000, 'weekend' => 35000],
-        'Tiket Paket Merino'      => ['weekday' => 45000, 'weekend' => 50000],
-    ];
-
     public function createFromIndex(Request $request)
     {
-        $packageName = $request->input('ticket_package', 'Tiket Reguler (Sapera)');
-        $dayType = $request->input('day_type', 'weekday') === 'weekend' ? 'weekend' : 'weekday';
-        $qty = max(1, (int) preg_replace('/\D/', '', (string) $request->input('quantity', '1')));
-        $unitPrice = $this->packagePrices[$packageName][$dayType] ?? 20000;
+        $validated = $request->validate([
+            'ticket_package' => ['required', 'string', 'exists:ticket_prices,package_name'],
+            'day_type' => ['required', 'in:weekday,weekend'],
+            'quantity' => ['required', 'integer', 'min:1'],
+        ]);
+
+        $packageName = $validated['ticket_package'];
+        $dayType = $validated['day_type'];
+        $qty = (int) $validated['quantity'];
+        $ticketPrice = TicketPrice::query()->where('package_name', $packageName)->firstOrFail();
+        $unitPrice = $dayType === 'weekend' ? $ticketPrice->weekend_price : $ticketPrice->weekday_price;
         $subtotal = $unitPrice * $qty;
         $dayLabel = $dayType === 'weekend' ? 'Weekend & Public Holiday' : 'Weekday';
 
@@ -29,29 +31,29 @@ class TicketOrderController extends Controller
         $rawWa = trim((string) $request->input('whatsapp', ''));
         $cleanWa = $this->formatWaNumber($rawWa) ?: ($rawWa !== '' ? $rawWa : '-');
 
-        $orderCode = 'PFV-' . now()->format('y') . str_pad((string) random_int(1, 9999), 4, '0', STR_PAD_LEFT);
+        $orderCode = 'PFV-'.now()->format('y').str_pad((string) random_int(1, 9999), 4, '0', STR_PAD_LEFT);
         $rawVisitDate = $request->filled('visit_date') ? (string) $request->input('visit_date') : now()->toDateString();
 
         $draftOrder = [
-            'code'           => $orderCode,
-            'customer_name'  => $picName,
-            'whatsapp'       => $cleanWa,
-            'package_name'   => $packageName,
-            'day_type'       => $dayType,
+            'code' => $orderCode,
+            'customer_name' => $picName,
+            'whatsapp' => $cleanWa,
+            'package_name' => $packageName,
+            'day_type' => $dayType,
             'raw_visit_date' => $rawVisitDate,
-            'status'         => 'Menunggu pembayaran',
-            'visit_date'     => $request->filled('visit_date') ? $rawVisitDate : 'Belum dipilih',
-            'items'          => [
+            'status' => 'Menunggu pembayaran',
+            'visit_date' => $request->filled('visit_date') ? $rawVisitDate : 'Belum dipilih',
+            'items' => [
                 [
-                    'name'       => "{$packageName} ({$dayLabel})",
-                    'qty'        => $qty,
+                    'name' => "{$packageName} ({$dayLabel})",
+                    'qty' => $qty,
                     'unit_price' => $unitPrice,
-                    'subtotal'   => $subtotal,
+                    'subtotal' => $subtotal,
                 ],
             ],
-            'total_amount'   => $subtotal,
-            'back_url'       => url('/#tiket'),
-            'submit_url'     => route('tickets.payment.confirm'),
+            'total_amount' => $subtotal,
+            'back_url' => url('/#tiket'),
+            'submit_url' => route('tickets.payment.confirm'),
         ];
 
         session(['pending_ticket_draft' => $draftOrder]);
@@ -68,11 +70,11 @@ class TicketOrderController extends Controller
         }
 
         if (str_starts_with($digits, '0')) {
-            return '62' . substr($digits, 1);
+            return '62'.substr($digits, 1);
         }
 
         if (str_starts_with($digits, '8')) {
-            return '62' . $digits;
+            return '62'.$digits;
         }
 
         return $digits;
@@ -81,13 +83,13 @@ class TicketOrderController extends Controller
     public function confirmPayment(Request $request)
     {
         $validated = $request->validate([
-            'order_code'     => ['required', 'string', 'max:50'],
+            'order_code' => ['required', 'string', 'max:50'],
             'payment_method' => ['required', 'in:transfer_bank,qris,e_wallet'],
-            'payment_proof'  => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
-            'after_action'   => ['nullable', 'in:web,whatsapp'],
+            'payment_proof' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
+            'after_action' => ['nullable', 'in:web,whatsapp'],
         ], [
             'payment_proof.required' => 'Silakan unggah gambar bukti pembayaran terlebih dahulu.',
-            'payment_proof.image'    => 'File bukti pembayaran harus berupa gambar (JPG/PNG).',
+            'payment_proof.image' => 'File bukti pembayaran harus berupa gambar (JPG/PNG).',
         ]);
 
         $draft = session('pending_ticket_draft', []);
@@ -95,8 +97,10 @@ class TicketOrderController extends Controller
 
         $packageName = $draft['package_name'] ?? 'Tiket Reguler (Sapera)';
         $dayType = $draft['day_type'] ?? 'weekday';
+        $ticketPrice = TicketPrice::query()->where('package_name', $packageName)->firstOrFail();
         $qty = (int) ($draft['items'][0]['qty'] ?? ($draft['quantity'] ?? 1));
-        $unitPrice = (int) ($draft['items'][0]['unit_price'] ?? ($draft['unit_price'] ?? ($this->packagePrices[$packageName][$dayType] ?? 20000)));
+        $currentUnitPrice = $dayType === 'weekend' ? $ticketPrice->weekend_price : $ticketPrice->weekday_price;
+        $unitPrice = (int) ($draft['items'][0]['unit_price'] ?? ($draft['unit_price'] ?? $currentUnitPrice));
         $totalAmount = (int) ($draft['total_amount'] ?? ($qty * $unitPrice));
         $visitDate = $draft['raw_visit_date'] ?? now()->toDateString();
         $code = trim((string) $validated['order_code']);
@@ -127,18 +131,18 @@ class TicketOrderController extends Controller
             }
 
             return TicketOrder::create([
-                'code'               => $code,
-                'customer_name'      => $customerName,
-                'whatsapp'           => $whatsapp,
-                'package_name'       => $packageName,
-                'day_type'           => $dayType,
-                'visit_date'         => $visitDate,
-                'quantity'           => $qty,
-                'unit_price'         => $unitPrice,
-                'total_amount'       => $totalAmount,
-                'payment_method'     => $validated['payment_method'],
+                'code' => $code,
+                'customer_name' => $customerName,
+                'whatsapp' => $whatsapp,
+                'package_name' => $packageName,
+                'day_type' => $dayType,
+                'visit_date' => $visitDate,
+                'quantity' => $qty,
+                'unit_price' => $unitPrice,
+                'total_amount' => $totalAmount,
+                'payment_method' => $validated['payment_method'],
                 'payment_proof_path' => $proofPath,
-                'status'             => 'pending',
+                'status' => 'pending',
             ]);
         });
 
@@ -147,33 +151,33 @@ class TicketOrderController extends Controller
         $dayLabel = $ticketOrder->day_type === 'weekend' ? 'Weekend & Public Holiday' : 'Weekday';
 
         $order = [
-            'code'           => $ticketOrder->code,
-            'customer_name'  => $ticketOrder->customer_name,
-            'whatsapp'       => $ticketOrder->whatsapp,
-            'package_name'   => $ticketOrder->package_name,
-            'day_type'       => $ticketOrder->day_type,
+            'code' => $ticketOrder->code,
+            'customer_name' => $ticketOrder->customer_name,
+            'whatsapp' => $ticketOrder->whatsapp,
+            'package_name' => $ticketOrder->package_name,
+            'day_type' => $ticketOrder->day_type,
             'raw_visit_date' => $carbonDate ? $carbonDate->toDateString() : $visitDate,
-            'status'         => 'Menunggu verifikasi',
-            'visit_date'     => $carbonDate ? $carbonDate->translatedFormat('d M Y') : '-',
-            'items'          => [
+            'status' => 'Menunggu verifikasi',
+            'visit_date' => $carbonDate ? $carbonDate->translatedFormat('d M Y') : '-',
+            'items' => [
                 [
-                    'name'       => "{$ticketOrder->package_name} ({$dayLabel})",
-                    'qty'        => $ticketOrder->quantity,
+                    'name' => "{$ticketOrder->package_name} ({$dayLabel})",
+                    'qty' => $ticketOrder->quantity,
                     'unit_price' => $ticketOrder->unit_price,
-                    'subtotal'   => $ticketOrder->total_amount,
+                    'subtotal' => $ticketOrder->total_amount,
                 ],
             ],
-            'total_amount'   => $ticketOrder->total_amount,
-            'back_url'       => url('/#tiket'),
-            'submit_url'     => route('tickets.payment.confirm'),
+            'total_amount' => $ticketOrder->total_amount,
+            'back_url' => url('/#tiket'),
+            'submit_url' => route('tickets.payment.confirm'),
         ];
 
         session([
             'pending_ticket_draft' => $order,
-            'payment_info'         => [
-                'method'     => $ticketOrder->payment_method,
+            'payment_info' => [
+                'method' => $ticketOrder->payment_method,
                 'proof_path' => $ticketOrder->payment_proof_path,
-                'open_wa'    => ($validated['after_action'] ?? 'web') === 'whatsapp',
+                'open_wa' => ($validated['after_action'] ?? 'web') === 'whatsapp',
             ],
         ]);
 

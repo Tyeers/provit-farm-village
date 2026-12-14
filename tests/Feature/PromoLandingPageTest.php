@@ -1,5 +1,9 @@
 <?php
 
+use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
+
+uses(LazilyRefreshDatabase::class);
+
 test('promo landing page displays poster carousel with WhatsApp links', function () {
     $this->get('/promo')
         ->assertOk()

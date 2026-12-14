@@ -32,11 +32,11 @@
                 [
                     'name' => 'Tiket Reguler (Sapera) — Weekday',
                     'qty' => 2,
-                    'unit_price' => 20000,
-                    'subtotal' => 40000,
+                    'unit_price' => $defaultTicketPrice,
+                    'subtotal' => $defaultTicketPrice * 2,
                 ],
             ],
-            'total_amount' => 40000,
+            'total_amount' => $defaultTicketPrice * 2,
             'back_url' => url('/#tiket'),
             'submit_url' => url('/tiket/pembayaran/konfirmasi'),
         ];

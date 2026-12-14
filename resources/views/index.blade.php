@@ -53,24 +53,24 @@
                 'key' => 'sapera',
                 'name' => 'Tiket Reguler (Sapera)',
                 'tag' => 'Reguler',
-                'weekday_price' => 20000,
-                'weekend_price' => 25000,
+                'weekday_price' => $ticketPrices->get('Tiket Reguler (Sapera)')->weekday_price,
+                'weekend_price' => $ticketPrices->get('Tiket Reguler (Sapera)')->weekend_price,
                 'benefits' => 'Kolam renang · Edukasi pemerahan susu kambing · Animal Show',
             ],
             [
                 'key' => 'anglo',
                 'name' => 'Tiket Paket Anglo',
                 'tag' => 'Paket Terusan',
-                'weekday_price' => 30000,
-                'weekend_price' => 35000,
+                'weekday_price' => $ticketPrices->get('Tiket Paket Anglo')->weekday_price,
+                'weekend_price' => $ticketPrices->get('Tiket Paket Anglo')->weekend_price,
                 'benefits' => 'Kolam renang · Edukasi pemerahan susu kambing · Animal Show · Animal feeding (1 pcs pakan ikan/kambing/burung) · 1 pcs dot susu anak kambing',
             ],
             [
                 'key' => 'merino',
                 'name' => 'Tiket Paket Merino',
                 'tag' => 'Paket Terusan',
-                'weekday_price' => 45000,
-                'weekend_price' => 50000,
+                'weekday_price' => $ticketPrices->get('Tiket Paket Merino')->weekday_price,
+                'weekend_price' => $ticketPrices->get('Tiket Paket Merino')->weekend_price,
                 'benefits' => 'Kolam renang · Edukasi pemerahan susu kambing · Animal Show · Animal feeding (3 pcs pakan ikan/kambing/burung) · 1 pcs dot susu anak kambing · Free PYGMY Playground',
             ],
         ];
@@ -455,13 +455,13 @@
                     <div class="day-type-grid">
                         <button type="button" id="btn-day-weekday" class="day-type-card is-active" data-day="weekday">
                             <span class="day-type-card__label">Weekday</span>
-                            <span id="price-weekday-display" class="day-type-card__price">Rp20.000</span>
+                            <span id="price-weekday-display" class="day-type-card__price">Rp{{ number_format($ticketPackages[0]['weekday_price'], 0, ',', '.') }}</span>
                             <span class="day-type-card__unit">per orang</span>
                         </button>
 
                         <button type="button" id="btn-day-weekend" class="day-type-card" data-day="weekend">
                             <span class="day-type-card__label">Weekend &amp; Public Holiday</span>
-                            <span id="price-weekend-display" class="day-type-card__price">Rp25.000</span>
+                            <span id="price-weekend-display" class="day-type-card__price">Rp{{ number_format($ticketPackages[0]['weekend_price'], 0, ',', '.') }}</span>
                             <span class="day-type-card__unit">per orang</span>
                         </button>
                     </div>
@@ -809,8 +809,9 @@
         const ticketQtyDisplay = document.getElementById('ticket-qty-display');
         const ticketTotalDisplay = document.getElementById('ticket-total-display');
 
-        let currentWeekdayPrice = 20000;
-        let currentWeekendPrice = 25000;
+        const selectedPackageButton = document.querySelector('.ticket-package-option.is-selected');
+        let currentWeekdayPrice = parseInt(selectedPackageButton?.dataset.weekday || '0', 10);
+        let currentWeekendPrice = parseInt(selectedPackageButton?.dataset.weekend || '0', 10);
         let currentDay = 'weekday';
 
         function formatRupiah(amount) {

@@ -5,13 +5,15 @@ use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\FeedbackController as AdminFeedbackController;
 use App\Http\Controllers\Admin\GroupReservationController as GroupReservationAdminController;
 use App\Http\Controllers\Admin\PromotionController;
-use App\Http\Controllers\PromoController;
 use App\Http\Controllers\Admin\RekapPemesananController;
 use App\Http\Controllers\Admin\SouvenirController;
 use App\Http\Controllers\Admin\TicketOrderController as AdminTicketOrderController;
+use App\Http\Controllers\Admin\TicketPriceController;
 use App\Http\Controllers\FeedbackController;
 use App\Http\Controllers\GroupReservationController;
+use App\Http\Controllers\PromoController;
 use App\Http\Controllers\TicketOrderController;
+use App\Models\TicketPrice;
 use Illuminate\Support\Facades\Route;
 
 // if (app()->environment('local')) {
@@ -25,15 +27,21 @@ use Illuminate\Support\Facades\Route;
 // }
 
 Route::get('/', function () {
-    return view('index');
+    $ticketPrices = TicketPrice::query()->get()->keyBy('package_name');
+
+    return view('index', compact('ticketPrices'));
 })->name('home');
 
 Route::get('/promo', [PromoController::class, 'index'])->name('promo');
 
 Route::get('/tiket/pembayaran', function () {
     $order = session('pending_ticket_draft');
+    $defaultTicketPrice = TicketPrice::query()
+        ->where('package_name', 'Tiket Reguler (Sapera)')
+        ->firstOrFail()
+        ->weekday_price;
 
-    return view('tiket.pembayaran', compact('order'));
+    return view('tiket.pembayaran', compact('order', 'defaultTicketPrice'));
 })->name('tickets.payment');
 
 Route::post('/tiket/pembayaran', [TicketOrderController::class, 'createFromIndex'])
@@ -65,6 +73,11 @@ Route::prefix('admin')->name('admin.')->group(function () {
             ->name('pemesanan-tiket.approve');
         Route::patch('/pemesanan-tiket/{ticketOrder}/tolak', [AdminTicketOrderController::class, 'reject'])
             ->name('pemesanan-tiket.reject');
+
+        Route::get('/harga-tiket', [TicketPriceController::class, 'index'])
+            ->name('ticket-prices.index');
+        Route::patch('/harga-tiket/{ticketPrice}', [TicketPriceController::class, 'update'])
+            ->name('ticket-prices.update');
 
         Route::get('/reservasi-rombongan', [GroupReservationAdminController::class, 'index'])
             ->name('group-reservations.index');

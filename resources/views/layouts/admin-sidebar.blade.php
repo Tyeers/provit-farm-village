@@ -37,6 +37,14 @@
                     </li>
                     <li>
                         <a
+                            href="{{ route('admin.ticket-prices.index') }}"
+                            class="admin-sidebar__link {{ request()->is('admin/harga-tiket*') ? 'admin-sidebar__link--active' : '' }}"
+                        >
+                            Harga Tiket
+                        </a>
+                    </li>
+                    <li>
+                        <a
                             href="{{ url('/admin/reservasi-rombongan') }}"
                             class="admin-sidebar__link {{ request()->is('admin/reservasi-rombongan*') ? 'admin-sidebar__link--active' : '' }}"
                         >
