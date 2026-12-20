@@ -8,55 +8,153 @@
     <style>
         .chart-bars.chart-bars--rekap {
             display: flex;
-            flex-direction: column;
-            gap: 10px;
+            flex-direction: row;
+            align-items: flex-end;
+            justify-content: flex-start;
+            gap: 16px;
             width: 100%;
-            max-height: 260px;
-            padding: 8px 6px 8px 0;
-            overflow-y: auto;
-            overflow-x: hidden;
+            height: 215px;
+            padding: 12px 16px 24px;
+            overflow-x: auto;
+            overflow-y: hidden;
+            user-select: none;
+            scroll-behavior: smooth;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        /* Scrollbar tipis & rapi sesuai tema */
+        .chart-bars.chart-bars--rekap::-webkit-scrollbar {
+            height: 6px;
+        }
+
+        .chart-bars.chart-bars--rekap::-webkit-scrollbar-track {
+            background: #F3EFE4;
+            border-radius: 999px;
+        }
+
+        .chart-bars.chart-bars--rekap::-webkit-scrollbar-thumb {
+            background: #C9C0AA;
+            border-radius: 999px;
+        }
+
+        .chart-bars.chart-bars--rekap::-webkit-scrollbar-thumb:hover {
+            background: #97A994;
         }
 
         .chart-bars--rekap .chart-bar-item {
+            /* 1 layar pas menampilkan 7 hari (6 gap x 16px = 96px) */
+            flex: 0 0 calc((100% - 96px) / 7);
+            min-width: 72px;
+            height: 100%;
             display: flex;
-            flex-direction: row;
+            flex-direction: column-reverse;
             align-items: center;
-            gap: 12px;
-            width: 100%;
+            justify-content: flex-start;
+            gap: 10px;
         }
 
         .chart-bars--rekap .chart-bar-label {
-            flex: 0 0 56px;
             font-size: 12px;
-            color: #4b5563;
+            color: #6B7268;
             white-space: nowrap;
         }
 
         .chart-bars--rekap .chart-bar-track {
             flex: 1;
-            height: 14px;
-            background-color: #f3efe6;
-            border-radius: 999px;
-            overflow: hidden;
-        }
-
-        .chart-bars--rekap .chart-bar {
+            width: 100%;
             height: 100%;
-            background-color: #2f5233;
-            border-radius: 999px;
-            transition: width 0.25s ease, background-color 0.2s ease;
+            background-color: transparent;
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
         }
 
-        .chart-bars--rekap .chart-bar--accent {
-            background-color: #c86d3b;
+        .chart-bars--rekap .chart-bar-fill {
+            width: 32px;
+            max-width: 100%;
+            min-height: 8px;
+            background-color: #97A994; /* Hijau sage default */
+            border-radius: 8px 8px 4px 4px;
+            transition: height 0.3s ease, opacity 0.2s ease;
+            cursor: pointer;
+        }
+
+        .chart-bars--rekap .chart-bar-fill:hover {
+            opacity: 0.85;
+        }
+
+        .chart-bars--rekap .chart-bar-fill.is-peak {
+            background-color: #C1653C; /* Oranye terakota untuk puncak */
         }
 
         .chart-bars--rekap .chart-bar-value {
-            flex: 0 0 64px;
-            font-size: 12px;
-            color: #6b7280;
-            text-align: right;
-            white-space: nowrap;
+            display: none;
+        }
+
+        /* Pop-up Detail Batang Grafik */
+        .chart-popup-backdrop {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(26, 48, 34, 0.35);
+            z-index: 999;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+
+        .chart-popup-backdrop.is-open {
+            display: flex;
+        }
+
+        .chart-popup-card {
+            background: #FFFFFF;
+            border: 1px solid #E5DEC9;
+            border-radius: 16px;
+            padding: 20px 24px;
+            width: 100%;
+            max-width: 340px;
+            box-shadow: 0 12px 32px rgba(26, 48, 34, 0.14);
+        }
+
+        .chart-popup-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 14px;
+        }
+
+        .chart-popup-title {
+            margin: 0;
+            font-size: 17px;
+            font-weight: 600;
+            color: #1A3022;
+        }
+
+        .chart-popup-close {
+            background: none;
+            border: none;
+            font-size: 20px;
+            color: #6B7268;
+            cursor: pointer;
+            line-height: 1;
+            padding: 2px 6px;
+        }
+
+        .chart-popup-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            font-size: 14px;
+            color: #3F4A42;
+            border-bottom: 1px solid #F3EFE4;
+        }
+
+        .chart-popup-row:last-child {
+            border-bottom: none;
+            font-weight: 600;
+            color: #1A3022;
+            padding-top: 10px;
         }
     </style>
 </head>
@@ -180,15 +278,31 @@
             <section class="panel-card chart-card" aria-label="Grafik Pemesanan per Hari">
                 <h2 class="panel-card__title">Pemesanan per hari</h2>
 
+                @php
+                    $maxPercent = collect($chartItems)->max('percent') ?? 0;
+                    $rekapByLabel = collect($rekapRows)->keyBy(function ($row) {
+                        return \Carbon\Carbon::parse($row['date'])->format('d M');
+                    });
+                @endphp
+
                 <div class="chart-bars chart-bars--rekap">
                     @foreach ($chartItems as $bar)
+                        @php
+                            $val = (int) $bar['value'];
+                            $isPeak = $val > 0 && ($bar['percent'] ?? 0) >= $maxPercent;
+                            $detail = $rekapByLabel->get($bar['label']);
+                        @endphp
                         <div class="chart-bar-item">
                             <span class="chart-bar-label">{{ $bar['label'] }}</span>
                             <div class="chart-bar-track">
                                 <div
-                                    class="chart-bar {{ $bar['accent'] ? 'chart-bar--accent' : '' }}"
-                                    style="width: {{ $bar['percent'] }}%;"
+                                    class="chart-bar-fill {{ $isPeak ? 'is-peak' : '' }}"
+                                    style="height: {{ $val > 0 ? $bar['percent'] : 0 }}%;"
                                     title="{{ $bar['label'] }}: {{ $bar['value'] }}"
+                                    data-date="{{ $detail['date'] ?? $bar['label'] }}"
+                                    data-total="{{ $detail['total_tickets'] ?? $bar['value'] }}"
+                                    data-individu="{{ $detail['individual_tickets'] ?? '0 tiket' }}"
+                                    data-rombongan="{{ $detail['group_info'] ?? '0 rombongan' }}"
                                 ></div>
                             </div>
                             <span class="chart-bar-value">{{ $bar['value'] }}</span>
@@ -231,6 +345,28 @@
                 </div>
             </section>
         </main>
+    </div>
+
+    <!-- Pop-up Detail Batang Grafik -->
+    <div id="chart-popup" class="chart-popup-backdrop" role="dialog" aria-modal="true" aria-labelledby="popup-date">
+        <div class="chart-popup-card">
+            <div class="chart-popup-header">
+                <h3 id="popup-date" class="chart-popup-title">Detail Pemesanan</h3>
+                <button type="button" id="popup-close" class="chart-popup-close" aria-label="Tutup">&times;</button>
+            </div>
+            <div class="chart-popup-row">
+                <span>Perorangan (Individu)</span>
+                <strong id="popup-individu">0 tiket</strong>
+            </div>
+            <div class="chart-popup-row">
+                <span>Rombongan</span>
+                <strong id="popup-rombongan">0 rombongan</strong>
+            </div>
+            <div class="chart-popup-row">
+                <span>Total Tiket Terjual</span>
+                <strong id="popup-total">0 tiket</strong>
+            </div>
+        </div>
     </div>
 
     <script>
@@ -278,6 +414,72 @@
                 });
             });
         }
+
+        // Drag-to-scroll pada grafik Pemesanan per hari
+        const chartScroll = document.querySelector('.chart-bars--rekap');
+        if (chartScroll) {
+            let isDown = false;
+            let startX;
+            let scrollLeft;
+
+            chartScroll.addEventListener('mousedown', (e) => {
+                isDown = true;
+                chartScroll.style.scrollBehavior = 'auto';
+                startX = e.pageX - chartScroll.offsetLeft;
+                scrollLeft = chartScroll.scrollLeft;
+            });
+
+            chartScroll.addEventListener('mouseleave', () => {
+                isDown = false;
+                chartScroll.style.scrollBehavior = 'smooth';
+            });
+
+            chartScroll.addEventListener('mouseup', () => {
+                isDown = false;
+                chartScroll.style.scrollBehavior = 'smooth';
+            });
+
+            chartScroll.addEventListener('mousemove', (e) => {
+                if (!isDown) return;
+                e.preventDefault();
+                const x = e.pageX - chartScroll.offsetLeft;
+                const walk = (x - startX) * 1.5;
+                chartScroll.scrollLeft = scrollLeft - walk;
+            });
+        }
+
+        // Pop-up detail saat batang grafik diklik
+        const popup = document.getElementById('chart-popup');
+        const popupClose = document.getElementById('popup-close');
+        const popupDate = document.getElementById('popup-date');
+        const popupIndividu = document.getElementById('popup-individu');
+        const popupRombongan = document.getElementById('popup-rombongan');
+        const popupTotal = document.getElementById('popup-total');
+
+        document.querySelectorAll('.chart-bars--rekap .chart-bar-fill').forEach((bar) => {
+            bar.addEventListener('click', (e) => {
+                e.stopPropagation();
+                popupDate.textContent = bar.dataset.date || 'Detail Pemesanan';
+                popupIndividu.textContent = bar.dataset.individu || '0 tiket';
+                popupRombongan.textContent = bar.dataset.rombongan || '0 rombongan';
+                popupTotal.textContent = bar.dataset.total || '0 tiket';
+                popup.classList.add('is-open');
+            });
+        });
+
+        function closePopup() {
+            popup.classList.remove('is-open');
+        }
+
+        if (popupClose) popupClose.addEventListener('click', closePopup);
+        if (popup) {
+            popup.addEventListener('click', (e) => {
+                if (e.target === popup) closePopup();
+            });
+        }
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') closePopup();
+        });
     </script>
 </body>
 </html>
